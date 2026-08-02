@@ -1,0 +1,1235 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="MiniEFB">
+<meta name="theme-color" content="#0a0d14">
+<link rel="manifest" href="manifest.json">
+<script>
+  if('serviceWorker' in navigator){
+    window.addEventListener('load', ()=>{
+      navigator.serviceWorker.register('sw.js')
+        .then(r=>console.log('SW registered:', r.scope))
+        .catch(e=>console.log('SW error:', e));
+    });
+  }
+</script>
+<title>MiniEFB — Performance Calculator</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Barlow+Condensed:wght@300;400;600;700;900&family=Barlow:wght@300;400;500;600&display=swap');
+  :root{--bg:#0a0d14;--panel:#111722;--panel2:#161d2b;--border:#1e2d45;--accent:#00c8ff;--accent2:#ff6b35;--green:#00e87a;--yellow:#ffd600;--red:#ff3a3a;--text:#ccd6f6;--dim:#6a7d9f;--mono:'Share Tech Mono',monospace;--head:'Barlow Condensed',sans-serif;--body:'Barlow',sans-serif}
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  body{background:var(--bg);color:var(--text);font-family:var(--body);min-height:100dvh;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+  body::before{content:'';position:fixed;inset:0;z-index:999;pointer-events:none;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,200,255,.015) 2px,rgba(0,200,255,.015) 4px)}
+  header{background:linear-gradient(180deg,#0d1824,var(--panel));border-bottom:1px solid var(--border);padding:14px 16px 10px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;backdrop-filter:blur(10px)}
+  .logo{font-family:var(--head);font-weight:900;font-size:1.6rem;letter-spacing:2px;color:var(--accent);text-shadow:0 0 20px rgba(0,200,255,.5)}
+  .logo span{color:var(--text);font-weight:300}
+  .aircraft-badge{background:var(--accent);color:var(--bg);font-family:var(--head);font-weight:700;font-size:.8rem;letter-spacing:1px;padding:4px 10px;border-radius:20px;cursor:pointer}
+  .tabs{display:flex;background:var(--panel);border-bottom:1px solid var(--border);overflow-x:auto;scrollbar-width:none}
+  .tabs::-webkit-scrollbar{display:none}
+  .tab{flex:1;min-width:55px;padding:9px 3px;text-align:center;font-family:var(--head);font-weight:600;font-size:.62rem;letter-spacing:.3px;color:var(--dim);cursor:pointer;border-bottom:2px solid transparent;transition:all .2s;white-space:nowrap}
+  .tab.active{color:var(--accent);border-bottom-color:var(--accent)}
+  .tab-icon{font-size:.95rem;display:block;margin-bottom:1px}
+  .section{display:none;padding:10px}
+  .section.active{display:block}
+  .card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:13px;margin-bottom:9px;position:relative;overflow:hidden}
+  .card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--accent),transparent);opacity:.4}
+  .card-title{font-family:var(--head);font-weight:700;font-size:.72rem;letter-spacing:2px;color:var(--accent);text-transform:uppercase;margin-bottom:11px}
+  .input-row{display:flex;align-items:center;margin-bottom:7px;gap:7px}
+  .input-label{flex:1;font-size:.88rem;color:var(--text);min-width:0;line-height:1.3}
+  .input-unit{font-family:var(--mono);font-size:.68rem;color:var(--accent);width:32px;text-align:right;flex-shrink:0}
+  input[type="number"]{background:var(--bg);border:1px solid var(--border);border-radius:8px;color:var(--accent);font-family:var(--mono);font-size:.95rem;padding:5px 8px;width:82px;text-align:right;-webkit-appearance:none}
+  input[type="number"]:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 2px rgba(0,200,255,.15)}
+  select{background:var(--bg);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:var(--body);font-size:.8rem;padding:5px 8px;cursor:pointer;-webkit-appearance:none}
+  select:focus{outline:none;border-color:var(--accent)}
+  select option{background:var(--panel)}
+  .info-row{display:flex;align-items:center;margin-bottom:6px;gap:7px}
+  .info-val{font-family:var(--mono);font-size:.88rem;color:var(--yellow);padding:4px 8px;background:rgba(255,214,0,.07);border-radius:6px;min-width:82px;text-align:right;flex-shrink:0}
+  .out-row{display:flex;align-items:center;justify-content:space-between;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.04)}
+  .out-row:last-child{border-bottom:none}
+  .out-label{font-size:.88rem;color:var(--dim)}
+  .out-value{font-family:var(--mono);font-size:1rem;font-weight:600;color:var(--text)}
+  .out-unit{font-size:.68rem;color:var(--accent);margin-left:3px}
+  .badge{font-family:var(--head);font-weight:700;font-size:.68rem;letter-spacing:1px;padding:3px 7px;border-radius:20px}
+  .badge-ok{background:rgba(0,232,122,.15);color:var(--green);border:1px solid rgba(0,232,122,.3)}
+  .badge-warn{background:rgba(255,214,0,.15);color:var(--yellow);border:1px solid rgba(255,214,0,.3)}
+  .badge-danger{background:rgba(255,58,58,.15);color:var(--red);border:1px solid rgba(255,58,58,.3)}
+  .big-display{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:10px;margin-bottom:9px;display:flex;gap:6px;flex-wrap:wrap}
+  .big-num{flex:1;min-width:calc(50% - 3px);text-align:center;background:var(--panel2);border-radius:8px;padding:10px 5px}
+  .big-num .val{font-family:var(--mono);font-size:1.55rem;font-weight:600;color:var(--accent);display:block;line-height:1}
+  .big-num .lbl{font-family:var(--head);font-size:.6rem;letter-spacing:1.5px;color:var(--dim);display:block;margin-top:3px}
+  .big-num .unit{font-size:.65rem;color:var(--accent2);display:block}
+  .margin-bar-wrap{margin:7px 0}
+  .margin-bar-label{display:flex;justify-content:space-between;font-size:.72rem;margin-bottom:3px}
+  .margin-bar{height:8px;background:var(--bg);border-radius:4px;overflow:hidden;border:1px solid var(--border)}
+  .margin-bar-fill{height:100%;border-radius:4px;transition:width .5s ease}
+  .fill-green{background:linear-gradient(90deg,var(--green),#00ff88)}
+  .fill-yellow{background:linear-gradient(90deg,var(--yellow),#ffaa00)}
+  .fill-red{background:linear-gradient(90deg,var(--red),#ff6060)}
+  .divider{height:1px;background:linear-gradient(90deg,transparent,var(--border),transparent);margin:9px 0}
+  /* calc-btn removed — all fields auto-calculate on input */
+  .warn-box{border-radius:8px;padding:9px 11px;margin-bottom:7px;font-size:.78rem;display:flex;gap:7px;align-items:flex-start;line-height:1.4}
+  .warn-box.danger{background:rgba(255,58,58,.1);border:1px solid rgba(255,58,58,.3)}
+  .warn-box.caution{background:rgba(255,214,0,.1);border:1px solid rgba(255,214,0,.3)}
+  .warn-box.info{background:rgba(0,200,255,.08);border:1px solid rgba(0,200,255,.2)}
+  .warn-icon{font-size:.92rem;flex-shrink:0;margin-top:1px}
+  .ac-selector{display:flex;gap:6px;margin-bottom:11px;flex-wrap:wrap}
+  .ac-btn{flex:1;min-width:66px;padding:9px 4px;text-align:center;background:var(--bg);border:1px solid var(--border);border-radius:8px;color:var(--dim);font-family:var(--head);font-weight:700;font-size:.7rem;letter-spacing:.8px;cursor:pointer;transition:all .2s}
+  .ac-btn.active{background:rgba(0,200,255,.1);border-color:var(--accent);color:var(--accent)}
+  .ac-emoji{font-size:1.2rem;display:block;margin-bottom:2px}
+  .info-note{background:rgba(0,200,255,.05);border-left:3px solid var(--accent);padding:7px 11px;font-size:.73rem;color:var(--dim);border-radius:0 6px 6px 0;margin-top:7px;line-height:1.5}
+  .info-note strong{color:var(--text)}
+  .crz-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+  .crz-cell{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:8px 10px;text-align:center}
+  .crz-cell .c-lbl{font-size:.62rem;color:var(--dim);font-family:var(--head);letter-spacing:1px;display:block;margin-bottom:3px;text-transform:uppercase}
+  .crz-cell .c-val{font-family:var(--mono);font-size:1.1rem;color:var(--accent)}
+  .crz-cell .c-unit{font-size:.62rem;color:var(--accent2);margin-left:2px}
+  .mix-canvas-wrap{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:8px;margin-top:8px}
+  canvas{width:100%;height:auto;display:block;border-radius:6px}
+  .pwr-pills{display:flex;gap:5px;flex-wrap:wrap}
+  .pwr-pill{flex:1;min-width:48px;padding:6px 3px;text-align:center;background:var(--bg);border:1px solid var(--border);border-radius:7px;color:var(--dim);font-family:var(--mono);font-size:.82rem;cursor:pointer;transition:all .2s}
+  .pwr-pill.active{background:rgba(0,200,255,.12);border-color:var(--accent);color:var(--accent);font-weight:700}
+  /* Fuel traffic light */
+  .fuel-light{display:flex;align-items:center;gap:10px;padding:10px 13px;border-radius:10px;margin-top:8px;border:1px solid var(--border)}
+  .fuel-light.fl-green{background:rgba(0,232,122,.1);border-color:rgba(0,232,122,.35)}
+  .fuel-light.fl-orange{background:rgba(255,140,0,.1);border-color:rgba(255,140,0,.35)}
+  .fuel-light.fl-red{background:rgba(255,58,58,.12);border-color:rgba(255,58,58,.35)}
+  .fl-dot{width:18px;height:18px;border-radius:50%;flex-shrink:0;box-shadow:0 0 8px currentColor}
+  .fl-green .fl-dot{background:var(--green);color:var(--green)}
+  .fl-orange .fl-dot{background:#ff8c00;color:#ff8c00}
+  .fl-red .fl-dot{background:var(--red);color:var(--red)}
+  .fl-text{font-size:.78rem;line-height:1.4;flex:1;color:#dde6f0}
+
+
+  /* ── iPad / large screen improvements ─────────────────────── */
+  @media (min-width: 600px){
+    .section{padding:14px 18px}
+    .card{padding:16px 18px;margin-bottom:12px}
+    .card-title{font-size:.8rem;margin-bottom:14px}
+    .input-row{gap:12px;margin-bottom:10px}
+    .input-label{font-size:.95rem;color:var(--text)}
+    .input-unit{font-size:.82rem;width:40px}
+    input[type="number"]{font-size:1.1rem;padding:7px 12px;width:110px}
+    select{font-size:.92rem;padding:7px 10px}
+    .info-val{font-size:1rem;min-width:110px;padding:6px 12px}
+    .info-row{margin-bottom:8px}
+    .out-row{padding:9px 0}
+    .out-label{font-size:.92rem}
+    .out-value{font-size:1.1rem}
+    .out-unit{font-size:.78rem}
+    .big-num .val{font-size:1.9rem}
+    .big-num .lbl{font-size:.68rem}
+    .big-num{padding:14px 10px}
+    .warn-box{font-size:.88rem;padding:11px 14px}
+    .badge{font-size:.76rem;padding:4px 10px}
+    .pwr-pill{font-size:.95rem;padding:8px 6px}
+    .tab{font-size:.72rem;padding:11px 6px}
+    .tab-icon{font-size:1.1rem}
+    /* Two-column grid for input cards on iPad */
+    .card-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 24px}
+    .input-row{max-width:420px}
+    .fuel-light{font-size:.86rem;padding:12px 14px}
+    .fl-dot{width:20px;height:20px}
+  }
+  @media (min-width: 900px){
+    .input-row{max-width:520px}
+    input[type="number"]{width:130px}
+    .info-val{min-width:130px}
+  }
+  @media(min-width:600px){
+    .input-label{font-size:.95rem;max-width:55%}
+    input[type="number"]{font-size:1.05rem;width:108px}
+    .info-val{font-size:.98rem;min-width:108px}
+    .out-label{font-size:.92rem}
+    .out-value{font-size:1.05rem}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">Mini<span>EFB</span></div>
+  <div class="aircraft-badge" id="hdr-ac" onclick="switchTab('aircraft')">✈ TOBAGO</div>
+</header>
+<div class="tabs">
+  <div class="tab active" onclick="switchTab('preflight')"><span class="tab-icon">📋</span>PRE-VUELO</div>
+  <div class="tab" onclick="switchTab('performance')"><span class="tab-icon">📊</span>PERF</div>
+  <div class="tab" onclick="switchTab('safety')"><span class="tab-icon">🛡</span>MÁRGENES</div>
+  <div class="tab" onclick="switchTab('inflight')"><span class="tab-icon">🛩</span>EN VUELO</div>
+  <div class="tab" onclick="switchTab('mixture')"><span class="tab-icon">🔥</span>MEZCLA</div>
+  <div class="tab" onclick="switchTab('aircraft')"><span class="tab-icon">⚙️</span>AVIÓN</div>
+</div>
+
+<!-- PRE-VUELO -->
+<div class="section active" id="tab-preflight">
+  <div class="card">
+    <div class="card-title">✈ Crucero — Planificación</div>
+    <div class="input-row"><span class="input-label">Altitud crucero (QNH)</span><input type="number" id="crz_alt" value="4000" oninput="calc()"><span class="input-unit">ft</span></div>
+    <div class="input-row">
+      <span class="input-label">Potencia</span>
+      <div class="pwr-pills" id="pwr-pills-pre"></div>
+    </div>
+    <div class="input-row"><span class="input-label">Viento crucero (+ proa)</span><input type="number" id="crz_wind" value="0" oninput="calc()"><span class="input-unit">kt</span></div>
+    <div class="input-row"><span class="input-label">Distancia ruta</span><input type="number" id="route_nm" value="0" oninput="calc()"><span class="input-unit">NM</span></div>
+    <div class="input-row"><span class="input-label">Reserva mínima</span><input type="number" id="reserve_min" value="45" oninput="calc()"><span class="input-unit">min</span></div>
+    <div class="divider"></div>
+    <div class="input-row"><span class="input-label">Combustible al despegue</span><input type="number" id="fuel_dep" value="24" oninput="inflightFuelSet=false;calc()"><span class="input-unit">gl</span></div>
+    <div class="info-row"><span class="input-label" style="font-size:.75rem">Máx. combustible aeronave</span><span class="info-val" id="full_fuel_info">—</span></div>
+    <div class="divider"></div>
+    <div class="info-row"><span class="input-label" style="font-size:.75rem">Max payload con este combustible</span><span class="info-val" id="max_payload_info">— kg</span></div>
+    <div class="input-row"><span class="input-label">Payload real (pax + bagaje)</span><input type="number" id="payload_real" value="160" oninput="calc()"><span class="input-unit">kg</span></div>
+    <div id="pre_fuel_light" class="fuel-light fl-orange" style="margin-top:8px">
+      <div class="fl-dot"></div>
+      <div class="fl-text" id="pre_fuel_text">Introduce los datos</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🛫 Aeródromo de Salida</div>
+    <div class="input-row"><span class="input-label">Elevación</span><input type="number" id="dep_elev" value="3000" oninput="calc()"><span class="input-unit">ft</span></div>
+    <div class="input-row"><span class="input-label">QNH</span><input type="number" id="dep_qnh" value="1013" oninput="calc()"><span class="input-unit">hPa</span></div>
+    <div class="input-row"><span class="input-label">OAT</span><input type="number" id="dep_oat" value="9" oninput="calc()"><span class="input-unit">°C</span></div>
+    <div class="input-row"><span class="input-label">Viento (+ proa / − cola)</span><input type="number" id="dep_wind" value="10" oninput="calc()"><span class="input-unit">kt</span></div>
+    <div class="input-row">
+      <span class="input-label">Superficie pista</span>
+      <select id="dep_surf" onchange="calc()">
+        <option value="1.00">Asfalto/Hormigón seco</option>
+        <option value="1.07">Hierba corta/dura</option>
+        <option value="1.10">Hierba corta blanda</option>
+        <option value="1.25">Hierba alta</option>
+      </select>
+    </div>
+    <div class="divider"></div>
+    <div class="info-row"><span class="input-label" style="font-size:.75rem">Peso al despegue (calculado)</span><span class="info-val" id="dep_wgt_info">— kg</span></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🛬 Aeródromo de Destino</div>
+    <div class="input-row"><span class="input-label">Elevación</span><input type="number" id="arr_elev" value="2260" oninput="calc()"><span class="input-unit">ft</span></div>
+    <div class="input-row"><span class="input-label">QNH</span><input type="number" id="arr_qnh" value="1025" oninput="calc()"><span class="input-unit">hPa</span></div>
+    <div class="input-row"><span class="input-label">OAT</span><input type="number" id="arr_oat" value="15" oninput="calc()"><span class="input-unit">°C</span></div>
+    <div class="input-row"><span class="input-label">Viento (+ proa)</span><input type="number" id="arr_wind" value="0" oninput="calc()"><span class="input-unit">kt</span></div>
+  </div>
+
+</div>
+
+<!-- PERFORMANCE -->
+<div class="section" id="tab-performance">
+  <div class="card">
+    <div class="card-title">🌡 Atmósfera & Peso</div>
+    <div class="out-row"><span class="out-label">DA Salida</span><span><span class="out-value" id="da_dep">—</span><span class="out-unit">ft</span></span></div>
+    <div class="out-row"><span class="out-label">DA Crucero</span><span><span class="out-value" id="da_crz">—</span><span class="out-unit">ft</span></span></div>
+    <div class="out-row"><span class="out-label">DA Destino</span><span><span class="out-value" id="da_arr">—</span><span class="out-unit">ft</span></span></div>
+    <div class="out-row"><span class="out-label">ΔT vs ISA crucero</span><span><span class="out-value" id="dt_crz">—</span><span class="out-unit">°C</span></span></div>
+    <div class="out-row"><span class="out-label">Peso al despegue</span><span><span class="out-value" id="dep_wgt_perf">—</span><span class="out-unit">kg</span></span></div>
+  </div>
+  <div class="big-display">
+    <div class="big-num"><span class="val" id="range_nm">—</span><span class="unit">NM</span><span class="lbl">RANGO MAX</span></div>
+    <div class="big-num"><span class="val" id="flight_time">—</span><span class="unit">min</span><span class="lbl">T. VUELO</span></div>
+    <div class="big-num"><span class="val" id="tas_kts">—</span><span class="unit">kt TAS</span><span class="lbl">VELOCIDAD</span></div>
+    <div class="big-num"><span class="val" id="gs_kts">—</span><span class="unit">kt GS</span><span class="lbl">GND SPEED</span></div>
+  </div>
+  <div class="card">
+    <div class="card-title">🛫 Despegue</div>
+    <div class="out-row"><span class="out-label">Rodadura</span><span><span class="out-value" id="to_roll">—</span><span class="out-unit">m</span></span></div>
+    <div class="out-row"><span class="out-label">Franqueo 50 ft</span><span><span class="out-value" id="to_clr">—</span><span class="out-unit">m</span></span></div>
+    <div class="out-row"><span class="out-label">Trepada inicial</span><span><span class="out-value" id="init_fpm">—</span><span class="out-unit">ft/min</span></span></div>
+  </div>
+  <div class="card">
+    <div class="card-title">⛽ Combustible</div>
+    <div class="out-row"><span class="out-label">Combustible ascenso</span><span><span class="out-value" id="seg_fuel">—</span><span class="out-unit">gl</span></span></div>
+    <div class="out-row"><span class="out-label">Reserva calculada</span><span><span class="out-value" id="res_fuel">—</span><span class="out-unit">gl</span></span></div>
+    <div class="out-row"><span class="out-label">Consumo crucero (POH)</span><span><span class="out-value" id="gph">—</span><span class="out-unit">GPH</span></span></div>
+    <div class="out-row"><span class="out-label">Comb. disponible crucero</span><span><span class="out-value" id="avail_fuel">—</span><span class="out-unit">gl</span></span></div>
+    <div id="isa_corr_note" style="display:none;font-size:.72rem;color:var(--green);background:rgba(0,232,122,.07);border:1px solid rgba(0,232,122,.2);border-radius:7px;padding:7px 10px;margin-top:8px;line-height:1.5"></div>
+  </div>
+</div>
+
+<!-- MÁRGENES -->
+<div class="section" id="tab-safety">
+  <div class="card">
+    <div class="card-title">🛡 Margen de Seguridad</div>
+    <!-- Source selector -->
+    <div style="display:flex;gap:6px;margin-bottom:10px">
+      <div class="pwr-pill active" id="margin-src-pre" style="flex:1;font-size:.75rem;font-family:var(--head);font-weight:700;letter-spacing:1px" onclick="setMarginSource('preflight')">PRE-VUELO</div>
+      <div class="pwr-pill" id="margin-src-flt" style="flex:1;font-size:.75rem;font-family:var(--head);font-weight:700;letter-spacing:1px" onclick="setMarginSource('inflight')">EN VUELO</div>
+    </div>
+    <!-- Range bar -->
+    <div style="background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:8px 10px 4px;margin-bottom:8px">
+      <canvas id="range_canvas" width="700" height="170" style="width:100%;height:auto;display:block"></canvas>
+    </div>
+    <div id="range_msg" style="font-size:.79rem;padding:8px 10px;border-radius:8px;line-height:1.5;border:1px solid var(--border);background:var(--panel2);margin-bottom:8px">—</div>
+    <!-- Reserve bars (two rows) -->
+    <div style="background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:8px 10px 4px;overflow:hidden">
+      <canvas id="reserve_canvas" width="700" height="110" style="width:100%;height:auto;display:block"></canvas>
+    </div>
+    <div style="font-size:.71rem;color:var(--dim);margin-top:6px;line-height:1.5" id="reserve_stats_lbl">—</div>
+  </div>
+  <div class="card">
+    <div class="card-title">🛫 Distancias Pista ×1.25</div>
+    <p style="font-size:.73rem;color:var(--dim);margin-bottom:9px">Cubre: mezcla rica, ISA+20°C, pista húmeda (+7%), viento cola, errores de masa</p>
+    <div class="input-row"><span class="input-label">Pista disponible SALIDA</span><input type="number" id="rwy_dep_avail" value="1800" oninput="calc()" style="width:76px"><span class="input-unit">m</span></div>
+    <div class="input-row"><span class="input-label">Pista disponible LLEGADA</span><input type="number" id="rwy_arr_avail" value="1500" oninput="calc()" style="width:76px"><span class="input-unit">m</span></div>
+    <div class="divider"></div>
+    <div class="out-row"><span class="out-label">TO rodadura ×1.25</span><span><span class="out-value" id="to_roll_safe">—</span><span class="out-unit">m</span> <span class="badge" id="to_roll_badge">—</span></span></div>
+    <div class="out-row"><span class="out-label">TO franqueo 50ft ×1.25</span><span><span class="out-value" id="to_clr_safe">—</span><span class="out-unit">m</span> <span class="badge" id="to_clr_badge">—</span></span></div>
+    <div class="out-row"><span class="out-label">LDG rodadura ×1.25</span><span><span class="out-value" id="ldg_roll_safe">—</span><span class="out-unit">m</span> <span class="badge" id="ldg_roll_badge">—</span></span></div>
+    <div class="out-row"><span class="out-label">LDG franqueo 50ft ×1.25</span><span><span class="out-value" id="ldg_clr_safe">—</span><span class="out-unit">m</span> <span class="badge" id="ldg_clr_badge">—</span></span></div>
+  </div>
+  <div class="card"><div class="card-title">⚠️ Alertas</div><div id="alerts_container"><div class="warn-box info"><span class="warn-icon">ℹ️</span><span>Introduce los datos de pre-vuelo.</span></div></div></div>
+</div>
+
+<!-- EN VUELO -->
+<div class="section" id="tab-inflight">
+  <div class="card">
+    <div class="card-title">🛩 Datos en Vuelo</div>
+    <div class="input-row"><span class="input-label">Altímetro (lectura)</span><input type="number" id="flt_alt" value="8000" oninput="calcInflight()"><span class="input-unit">ft</span></div>
+    <div class="input-row"><span class="input-label">QNH actual</span><input type="number" id="flt_qnh" value="1013" oninput="calcInflight()"><span class="input-unit">hPa</span></div>
+    <div class="input-row"><span class="input-label">OAT real</span><input type="number" id="flt_oat" value="-1" oninput="calcInflight()"><span class="input-unit">°C</span></div>
+    <div class="input-row"><span class="input-label">Viento (+ proa)</span><input type="number" id="flt_wind" value="-10" oninput="calcInflight()"><span class="input-unit">kt</span></div>
+    <div class="input-row">
+      <span class="input-label">Potencia</span>
+      <div class="pwr-pills" id="pwr-pills-flt"></div>
+    </div>
+    <div class="input-row"><span class="input-label">Combustible tanque 1</span><input type="number" id="flt_fuel1" value="75" step="5" oninput="calcInflight()"><span class="input-unit">%</span></div>
+    <div class="input-row"><span class="input-label">Combustible tanque 2</span><input type="number" id="flt_fuel2" value="50" step="5" oninput="calcInflight()"><span class="input-unit">%</span></div>
+    <div class="input-row"><span class="input-label">Distancia restante a destino</span><input type="number" id="flt_dist_rem" value="0" oninput="calcInflight()"><span class="input-unit">NM</span></div>
+    <div id="flt_fuel_light" class="fuel-light fl-orange" style="margin-top:4px">
+      <div class="fl-dot"></div>
+      <div class="fl-text" id="flt_fuel_text">Calculando…</div>
+    </div>
+  </div>
+
+  <div class="big-display">
+    <div class="big-num"><span class="val" id="flt_fuel_gl">—</span><span class="unit">gl</span><span class="lbl">FUEL ACTUAL</span></div>
+    <div class="big-num"><span class="val" id="flt_gs">—</span><span class="unit">kt GS</span><span class="lbl">GND SPEED</span></div>
+    <div class="big-num"><span class="val" id="flt_range_left">—</span><span class="unit">NM</span><span class="lbl">RANGO LEFT</span></div>
+    <div class="big-num"><span class="val" id="flt_time_left">—</span><span class="unit">min</span><span class="lbl">T.RESTANTE</span></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">📋 Régimen de Crucero Actual</div>
+    <div class="crz-grid">
+      <div class="crz-cell"><span class="c-lbl">RPM</span><span class="c-val" id="flt_rpm">—</span></div>
+      <div class="crz-cell"><span class="c-lbl">MAN. PRES.</span><span class="c-val" id="flt_inhg">—</span><span class="c-unit">in Hg</span></div>
+      <div class="crz-cell"><span class="c-lbl">CONSUMO</span><span class="c-val" id="flt_gph_disp">—</span><span class="c-unit">GPH</span></div>
+      <div class="crz-cell"><span class="c-lbl">TAS</span><span class="c-val" id="flt_tas_disp">—</span><span class="c-unit">kt</span></div>
+    </div>
+    <div class="divider"></div>
+    <div class="out-row"><span class="out-label">Mezcla POH recomendada</span><span class="out-value" id="flt_mix_mode" style="font-size:.8rem;color:var(--yellow)">—</span></div>
+    <div class="out-row"><span class="out-label">EGT objetivo</span><span class="out-value" id="flt_egt_target" style="font-size:.78rem">—</span></div>
+    <div id="flt_isa_note" style="display:none;font-size:.72rem;color:var(--green);background:rgba(0,232,122,.07);border:1px solid rgba(0,232,122,.2);border-radius:7px;padding:7px 10px;margin-top:8px"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🌡 Atmósfera en Vuelo</div>
+    <div class="out-row"><span class="out-label">True Altitude (corregida T)</span><span><span class="out-value" id="flt_true_alt">—</span><span class="out-unit">ft</span></span></div>
+    <div class="out-row"><span class="out-label">PA (Pressure Altitude)</span><span><span class="out-value" id="flt_pa">—</span><span class="out-unit">ft</span></span></div>
+    <div class="out-row"><span class="out-label">T_ISA a esta PA</span><span><span class="out-value" id="flt_tisa">—</span><span class="out-unit">°C</span></span></div>
+    <div class="out-row"><span class="out-label">ΔT vs ISA</span><span><span class="out-value" id="flt_dt">—</span><span class="out-unit">°C</span></span></div>
+    <div class="out-row"><span class="out-label">Estado combustible</span><span class="badge" id="flt_fuel_badge">—</span></div>
+  </div>
+</div>
+
+<!-- MEZCLA -->
+<div class="section" id="tab-mixture">
+  <div class="card">
+    <div class="card-title">🔥 Mezcla — <span id="mix_ac_name">TOBAGO</span></div>
+    <div id="mix_procedure"></div>
+  </div>
+  <div class="card">
+    <div class="card-title">📈 Curva EGT — Ajuste de Mezcla</div>
+    <div class="mix-canvas-wrap"><canvas id="mix_canvas" width="720" height="460"></canvas></div>
+    <div class="info-note" id="mix_graph_note" style="margin-top:8px">El pico de EGT indica la mezcla estequiométrica (~AFR 15:1). El POH define la posición operacional relativa a ese pico.</div>
+  </div>
+  <div class="card">
+    <div class="card-title">⚠️ Precauciones Universales</div>
+    <div class="warn-box caution"><span class="warn-icon">⚠️</span><span>Empobrecer <strong>solo en crucero, ≤75% potencia, ≥3000 ft AGL</strong> (o según POH específico).</span></div>
+    <div class="warn-box caution"><span class="warn-icon">⚠️</span><span>En <strong>despegue, subida inicial y aproximación</strong>: mezcla en posición rica completa.</span></div>
+    <div class="warn-box info"><span class="warn-icon">ℹ️</span><span>EGT varía por instalación y sonda. El POH del avión es siempre la referencia definitiva.</span></div>
+  </div>
+</div>
+
+<!-- AVIÓN -->
+<div class="section" id="tab-aircraft">
+  <div class="card">
+    <div class="card-title">⚙️ Selección de Aeronave</div>
+    <div class="ac-selector">
+      <div class="ac-btn active" id="ac-TOBAGO" onclick="selectAC('TOBAGO')"><span class="ac-emoji">🛩</span>TOBAGO</div>
+      <div class="ac-btn" id="ac-FR172" onclick="selectAC('FR172')"><span class="ac-emoji">🛩</span>FR172</div>
+      <div class="ac-btn" id="ac-BONANZA" onclick="selectAC('BONANZA')"><span class="ac-emoji">✈️</span>BONANZA</div>
+      <div class="ac-btn" id="ac-SR20" onclick="selectAC('SR20')"><span class="ac-emoji">🔵</span>SR20 G3</div>
+    </div>
+  </div>
+  <div class="card"><div class="card-title">📋 Datos de Referencia</div><div id="ac-specs"></div></div>
+  <div class="card">
+    <div class="card-title">📲 Instalar en iPhone / iPad</div>
+    <p style="font-size:.78rem;color:var(--text);margin-bottom:9px">Añade como acceso directo nativo:</p>
+    <div style="font-size:.75rem;color:var(--dim);line-height:1.8">1️⃣ Abre en <strong style="color:var(--text)">Safari</strong><br>2️⃣ Toca <strong style="color:var(--text)">Compartir ⎙</strong><br>3️⃣ «<strong style="color:var(--text)">Añadir a pantalla de inicio</strong>»<br>4️⃣ Nombre: <strong style="color:var(--text)">MiniEFB</strong></div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// AIRCRAFT DATABASE
+// ============================================================
+const AC_DATA = {
+  // res_gph: fuel flow used to calculate the reserve tank.
+  // Source: POH cruise tables at lowest tabulated power (closest to holding/alternate regime).
+  // TOBAGO  O-360 180hp:   POH 50% / 2300 RPM → 8.7 GPH (sea level, ISA)
+  // FR172   TSIO-360 210hp: POH 45% / 2100 RPM → 7.5 GPH (sea level, ISA)
+  // BONANZA IO-520 285hp:  POH 45% / 2100 RPM → 10.8 GPH (sea level, ISA)
+  // SR20    IO-360-ES 200hp: POH 55% / 2400 RPM → 8.1 GPH (sea level, ISA)
+  // Note: reserve regulations (FAR 91 / EASA) do not mandate a specific power for VFR reserve
+  // calculation. Using cruise power (same as selected) is the conservative approach and avoids
+  // underestimating fuel needed. These values are at lowest POH power as a documented reference.
+  //
+  // taxi_gl: fuel burned during engine start + taxi (before takeoff).
+  // If fuel_dep is entered as "fuel at brake release" this should be 0.
+  // If entered as "fuel at engine start" use these POH-derived values (~5 min at idle):
+  // TOBAGO: ~0.6 gl   FR172: ~0.7 gl   BONANZA: ~1.0 gl   SR20: ~0.8 gl
+  // Default 0 — user inputs fuel at the point of brake release (most practical for EFB use).
+  TOBAGO:{name:'TB-10 Tobago',fuel:53.8,empty_wgt:783,mtow:1150,emoji:'🛩',pwr:[75,65,50],res_gph:8.7,unusable_gl:0,taxi_gl:1.25, // 30min idle ~2.5GPH; unusable already excluded from POH usable figure
+    mix_mode:'Best Power (−75°F del pico EGT)',
+    mix_desc:'Empobrecer hasta el <strong>pico EGT</strong>, luego enriquecer <strong>75°F (≈42°C)</strong> hacia el rico. Operación ROP (Rich of Peak). Usar sonda EGT en el cilindro más caliente.',
+    mix_steps:['Crucero estable ≥3000 ft AGL, potencia ≤75%','Empobrecer lentamente el mando de mezcla observando EGT','EGT sube → continuar hasta alcanzar el pico EGT','Enriquecer 75°F (≈42°C) desde el pico → posición Best Power','Verificar CHT < 400°F (204°C). EGT estable = operación correcta','En descenso o cambio de potencia: enriquecer antes de actuar'],
+    mix_egt_peak:1400,mix_egt_target:1325,mix_mode_short:'BFP: Pico −75°F',lean_side:false,
+    specs:[['MTOW','1150 kg'],['Comb. total','53.8 gl'],['Vacío','~680 kg'],['Motor','Lycoming O-360 180hp'],['Mezcla','ROP −75°F (Best Power)'],['Vne','163 kt'],['Vs0','54 kt'],['Vy','80 kt']]},
+  FR172:{name:'Reims FR172',fuel:49,empty_wgt:751,mtow:1157,emoji:'🛩',pwr:[70,60,45],res_gph:7.5,unusable_gl:0,taxi_gl:1.50, // 30min idle ~3.0GPH
+    mix_mode:'Economy (Peak EGT)',
+    mix_desc:'Empobrecer hasta el <strong>pico EGT</strong> y mantener en pico (Economy = Peak EGT). Motor turbo TSIO-360: monitorizar CHT continuamente ya que es crítica.',
+    mix_steps:['Crucero ≥5000 ft PA, ≤75% potencia (motor turbo)','Verificar CHT < 380°F antes de empezar','Empobrecer lentamente observando EGT cilindro nº4','Subida de EGT → llegar al pico → mantener en pico (Economy)','No empobrecer más allá del pico en este motor','Si CHT > 400°F: enriquecer inmediatamente'],
+    mix_egt_peak:1380,mix_egt_target:1380,mix_mode_short:'Peak EGT (Economy)',lean_side:false,
+    specs:[['MTOW','1157 kg'],['Comb. total','49 gl'],['Vacío','~780 kg'],['Motor','Continental TSIO-360 210hp turbo'],['Mezcla','Peak EGT (Economy)'],['Vne','163 kt'],['Vs0','51 kt'],['Vy','90 kt']]},
+  BONANZA:{name:'Beechcraft Bonanza F33A',fuel:74,empty_wgt:1039,mtow:1542,emoji:'✈️',pwr:[75,65,45],res_gph:10.8,unusable_gl:0,taxi_gl:2.00, // 30min idle ~4.0GPH
+    mix_mode:'LOP — Lean of Peak (−25°F del pico EGT)',
+    mix_desc:'Empobrecer <strong>más allá del pico EGT</strong>: continuar 25°F (≈14°C) después del pico del <em>último</em> cilindro. Operación LOP válida a ≤65% potencia.',
+    mix_steps:['Crucero ≤65% potencia, altitud de crucero normal','Empobrecer lentamente — todos los EGT suben en paralelo','Primer cilindro en llegar al pico → continuar empobreciendo','Cuando el último cilindro pase el pico → continuar 25°F más','Verificar TIT < 1650°F y CHT < 380°F en LOP','Si CHT sube: enriquecer a ROP inmediatamente'],
+    mix_egt_peak:1420,mix_egt_target:1395,mix_mode_short:'LOP: Pico −25°F',lean_side:true,
+    specs:[['MTOW','1542 kg'],['Comb. total','74 gl'],['Vacío','~1000 kg'],['Motor','Continental IO-520-BB 285hp'],['Mezcla','LOP −25°F (Lean of Peak)'],['Vne','174 kt'],['Vs0','61 kt'],['Vy','100 kt']]},
+  SR20:{name:'Cirrus SR20 G3',fuel:56,empty_wgt:990,mtow:1361,emoji:'🔵',pwr:[75,65,55],res_gph:8.1,unusable_gl:0,taxi_gl:1.25, // 30min idle ~2.5GPH
+    mix_mode:'Economy (Peak EGT)',
+    mix_desc:'Empobrecer hasta el <strong>pico EGT</strong> del cilindro más caliente. El IO-360-ES permite Economy (Peak) en crucero normal. El EIS del G3 muestra los 4 cilindros simultáneamente.',
+    mix_steps:['Crucero ≥3000 ft AGL, potencia ≤75%','Usar el EIS para monitorizar los 4 EGT simultáneamente','Empobrecer hasta que el primer cilindro alcance el pico EGT','Mantener en pico del cilindro más caliente (Economy)','Para Best Power: enriquecer 100°F desde el pico del cil. nº1','CAPS: garantizar combustible disponible antes de cualquier emergencia'],
+    mix_egt_peak:1410,mix_egt_target:1410,mix_mode_short:'Peak EGT (Economy)',lean_side:false,
+    specs:[['MTOW','1361 kg'],['Comb. útil','56 gl'],['Vacío','~910 kg'],['Motor','Continental IO-360-ES 200hp'],['Mezcla','Peak EGT (Economy)'],['CAPS','Paracaídas balístico integrado'],['Vne','178 kt'],['Vs0 100%','60 kt'],['Vy','101 kt']]}
+};
+
+// POH Cruise tables indexed by PA in 1000ft steps (0..12)
+const CRZ_TABLE = {
+  TOBAGO:{75:{rpm:2500,inhg:[24.5,24.3,24.1,23.9,23.6,23.4,23.1,22.6,21.4,21.0,21.0,21.0,21.0],gph:[12.1,12.1,12.1,12.1,12.1,12.1,12.1,12.2,12.4,12.4,12.4,12.4,12.4],tas:[122,122,122,124,126,126,128,128,130,130,130,130,130]},65:{rpm:2400,inhg:[23.0,22.8,22.5,22.3,22.0,21.8,21.6,21.4,21.2,20.8,20.0,19.8,18.8],gph:[10.6,10.6,10.6,10.6,10.6,10.6,10.7,10.7,10.6,10.7,10.8,10.7,10.3],tas:[114,114,114,116,117,118,118,120,120,122,123,123,120]},50:{rpm:2300,inhg:[19.8,19.6,19.3,19.1,18.9,18.7,18.5,18.3,18.2,18.0,17.8,17.6,17.4],gph:[8.7,8.7,8.7,8.7,8.7,8.7,8.7,8.7,8.7,8.7,8.7,8.7,8.7],tas:[99,99,99,100,102,102,103,103,103,103,104,104,104]}},
+  FR172:{70:{rpm:2500,inhg:[25.0,24.7,24.4,24.1,23.8,23.5,23.2,22.9,22.6,22.3,22.0,21.7,21.4],gph:[11.5,11.4,11.3,11.2,11.1,11.0,10.9,10.8,10.7,10.6,10.5,10.4,10.3],tas:[120,122,124,126,128,130,132,133,135,136,138,139,140]},60:{rpm:2350,inhg:[23.5,23.2,22.9,22.6,22.3,22.0,21.7,21.4,21.1,20.8,20.5,20.2,19.9],gph:[9.8,9.7,9.6,9.5,9.4,9.3,9.2,9.1,9.0,8.9,8.8,8.7,8.6],tas:[112,114,116,118,120,122,124,125,127,128,130,131,132]},45:{rpm:2100,inhg:[21.0,20.8,20.5,20.3,20.0,19.8,19.5,19.3,19.0,18.8,18.5,18.3,18.0],gph:[7.5,7.4,7.4,7.3,7.2,7.2,7.1,7.0,7.0,6.9,6.9,6.8,6.8],tas:[100,102,104,106,108,110,112,113,115,116,118,119,120]}},
+  BONANZA:{75:{rpm:2500,inhg:[25.0,24.7,24.4,24.1,23.8,23.5,23.2,22.9,22.6,22.3,22.0,21.7,21.4],gph:[16.5,16.3,16.1,15.9,15.7,15.5,15.3,15.1,14.9,14.7,14.5,14.3,14.1],tas:[155,157,159,161,163,165,167,168,170,172,174,175,177]},65:{rpm:2300,inhg:[23.0,22.8,22.5,22.3,22.0,21.8,21.6,21.4,21.2,20.8,20.0,19.8,18.8],gph:[14.2,14.0,13.8,13.6,13.4,13.2,13.0,12.8,12.6,12.4,12.2,12.0,11.8],tas:[148,150,152,154,156,158,160,161,163,165,167,168,170]},45:{rpm:2100,inhg:[20.0,19.8,19.5,19.3,19.0,18.8,18.5,18.3,18.0,17.8,17.5,17.3,17.0],gph:[10.8,10.6,10.5,10.3,10.2,10.0,9.9,9.7,9.6,9.4,9.3,9.1,9.0],tas:[130,132,133,135,136,138,139,141,142,144,145,147,148]}},
+  SR20:{75:{rpm:2700,inhg:[24.5,24.3,24.1,23.9,23.7,23.5,23.2,23.0,22.7,22.4,22.1,21.8,21.5],gph:[11.0,10.9,10.7,10.6,10.5,10.4,10.3,10.2,10.1,10.0,9.9,9.8,9.7],tas:[130,132,134,135,137,138,140,141,143,144,146,147,148]},65:{rpm:2500,inhg:[23.0,22.8,22.5,22.3,22.1,21.9,21.7,21.5,21.3,21.1,20.9,20.6,20.4],gph:[9.7,9.6,9.4,9.3,9.2,9.1,9.0,8.9,8.8,8.7,8.6,8.5,8.4],tas:[122,124,126,128,130,132,133,135,136,138,139,140,141]},55:{rpm:2400,inhg:[21.5,21.2,21.0,20.8,20.5,20.3,20.1,19.9,19.7,19.5,19.3,19.1,18.9],gph:[8.1,8.0,7.9,7.8,7.7,7.6,7.6,7.5,7.4,7.3,7.3,7.2,7.1],tas:[114,116,118,120,122,124,126,127,128,129,130,131,131]}}
+};
+
+let currentAC='TOBAGO', currentPwr=65, inflightFuelSet=false;
+
+function getV(id){return parseFloat(document.getElementById(id)?.value)||0;}
+
+function buildPwrPills(){
+  const ac=AC_DATA[currentAC];
+  ['pre','flt'].forEach(pfx=>{
+    const el=document.getElementById('pwr-pills-'+pfx);
+    if(!el)return;
+    el.innerHTML='';
+    ac.pwr.forEach(p=>{
+      const d=document.createElement('div');
+      d.className='pwr-pill'+(p===currentPwr?' active':'');
+      d.textContent=p+'%';
+      d.onclick=()=>{currentPwr=p;buildPwrPills();calc();calcInflight();drawMixtureChart();};
+      el.appendChild(d);
+    });
+  });
+}
+
+function selectAC(ac){
+  inflightFuelSet=false; currentAC=ac; currentPwr=AC_DATA[ac].pwr[1];
+  document.querySelectorAll('.ac-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('ac-'+ac).classList.add('active');
+  document.getElementById('hdr-ac').textContent='✈ '+ac;
+  updateACSpecs(); buildPwrPills(); updateMixtureProcedure(); drawMixtureChart(); calc(); calcInflight();
+}
+
+function updateACSpecs(){
+  document.getElementById('ac-specs').innerHTML=AC_DATA[currentAC].specs.map(([k,v])=>
+    `<div class="out-row"><span class="out-label">${k}</span><span class="out-value" style="font-size:.87rem">${v}</span></div>`).join('');
+}
+
+// getCruiseData: returns POH baseline + ISA-corrected cruise values.
+// oat_c optional: when supplied, corrects TAS and GPH for non-ISA temperature.
+// Correction: TAS_c = TAS_POH × √(T_real_K/T_ISA_K)  — warmer = less dense = higher TAS
+//             GPH_c = GPH_POH / √(T_real_K/T_ISA_K)  — warmer = engine makes less power = less fuel
+// Bonanza: skip (its POH already has ISA-L/M/H columns, interpolated elsewhere).
+function getCruiseData(ac,pwr,pa_ft,oat_c){
+  const tbl=CRZ_TABLE[ac]; if(!tbl) return null;
+  const pwrs=Object.keys(tbl).map(Number);
+  const p=pwrs.reduce((a,b)=>Math.abs(a-pwr)<Math.abs(b-pwr)?a:b);
+  const t=tbl[p];
+  const idx=Math.max(0,Math.min(t.tas.length-1,pa_ft/1000));
+  const i0=Math.floor(idx),i1=Math.min(i0+1,t.tas.length-1),f=idx-i0;
+  const lerp=arr=>arr[i0]*(1-f)+arr[i1]*f;
+
+  const tas_poh=lerp(t.tas), gph_poh=lerp(t.gph);
+  let tas_c=tas_poh, gph_c=gph_poh, dt_isa=0, factor=1;
+
+  if(oat_c!==undefined && ac!=='BONANZA'){
+    const t_isa_c=15-1.98*(pa_ft/1000);
+    dt_isa=oat_c-t_isa_c;
+    factor=Math.sqrt((oat_c+273.15)/(t_isa_c+273.15));
+    tas_c=tas_poh*factor;
+    gph_c=gph_poh/factor;
+  }
+
+  return{
+    rpm:t.rpm, inhg:+lerp(t.inhg).toFixed(1),
+    gph:  +gph_poh.toFixed(2),  // POH table value
+    gph_c:+gph_c.toFixed(2),    // corrected for real OAT
+    tas:  Math.round(tas_poh),  // POH table value
+    tas_c:Math.round(tas_c),    // corrected for real OAT
+    dt_isa:+dt_isa.toFixed(1),  // ΔT used
+    factor:+factor.toFixed(4)
+  };
+}
+
+function calcDA(elev,qnh,oat){
+  const pa=elev+(1013-qnh)*30, t_isa=15-1.98*(pa/1000), dt=oat-t_isa;
+  return{pa,t_isa,dt,da:pa+118.8*dt};
+}
+
+function trueAlt(ind_ft,qnh,oat_c){
+  // Hypsometric: True Alt = PA * (T_real_K / T_ISA_K)
+  const pa=ind_ft+(qnh-1013.25)*30;
+  const t_isa_k=(15-1.98*(pa/1000))+273.15;
+  const t_k=oat_c+273.15;
+  return Math.round(pa*(t_k/t_isa_k));
+}
+
+function approxTORoll(da,wgt,wind,surf,ac){const b={TOBAGO:380,FR172:340,BONANZA:450,SR20:370};let r=(b[ac]||380)*(1+da/10000*0.12);if(wind>0)r*=(1-wind*0.01);else r*=(1+Math.abs(wind)*0.015);return Math.round(r*surf);}
+function approxTOClr(da,wgt,wind,surf,ac){return Math.round(approxTORoll(da,wgt,wind,surf,ac)*1.65);}
+function approxLDGRoll(da,wind,ac){const b={TOBAGO:320,FR172:300,BONANZA:420,SR20:310};let r=(b[ac]||320)*(1+da/10000*0.08);if(wind>0)r*=(1-wind*0.008);else r*=(1+Math.abs(wind)*0.012);return Math.round(r);}
+function approxLDGClr(da,wind,ac){return Math.round(approxLDGRoll(da,wind,ac)*1.7);}
+function approxFPM(da,ac){const b={TOBAGO:940,FR172:900,BONANZA:1050,SR20:905};return Math.round(Math.max((b[ac]||940)-da*0.06,100));}
+
+let lastR={}, lastMarginData=null, lastMarginData_flt=null, marginSource='preflight';
+
+function calc(){
+  const dep_elev=getV('dep_elev'),dep_qnh=getV('dep_qnh'),dep_oat=getV('dep_oat'),dep_wind=getV('dep_wind');
+  const crz_alt=getV('crz_alt'),crz_wind=getV('crz_wind'),reserve_min=getV('reserve_min');
+  const route_nm=getV('route_nm');
+  const fuel_dep=getV('fuel_dep'),payload_real=getV('payload_real');
+  const arr_elev=getV('arr_elev'),arr_qnh=getV('arr_qnh'),arr_oat=getV('arr_oat'),arr_wind=getV('arr_wind');
+  const rwy_dep=getV('rwy_dep_avail'),rwy_arr=getV('rwy_arr_avail');
+  const surf=parseFloat(document.getElementById('dep_surf')?.value)||1;
+  const ac=currentAC,pwr=currentPwr,d=AC_DATA[ac];
+
+  const fuel_wgt=fuel_dep*6*0.453592;
+  const max_payload=d.mtow-d.empty_wgt-fuel_wgt;
+  const dep_wgt=d.empty_wgt+fuel_wgt+payload_real;
+
+  setText('full_fuel_info',d.fuel.toFixed(1)+' gl');
+  setText('max_payload_info',Math.round(max_payload)+' kg');
+  setText('dep_wgt_info',Math.round(dep_wgt)+' kg');
+  setText('dep_wgt_perf',Math.round(dep_wgt));
+
+  const dep=calcDA(dep_elev,dep_qnh,dep_oat);
+  const crz_pa=crz_alt+(1013-dep_qnh)*30;
+  const crz_t_isa=15-1.98*(crz_pa/1000);
+  const crz_oat_exp=dep_oat-1.98*((crz_alt-dep_elev)/1000);
+  const crz_dt=crz_oat_exp-crz_t_isa;
+  const crz_da=crz_pa+118.8*crz_dt;
+  const arr=calcDA(arr_elev,arr_qnh,arr_oat);
+
+  const crz=getCruiseData(ac,pwr,crz_pa,crz_oat_exp);  // pass expected OAT for ISA correction
+  // Use corrected values for planning (TAS_c, GPH_c). For Bonanza these equal POH values.
+  const gph=crz?crz.gph_c:10, tas=crz?crz.tas_c:100, gs=tas+crz_wind;
+  const gph_poh=crz?crz.gph:10, tas_poh=crz?crz.tas:100;
+  const init_fpm=approxFPM(dep.da,ac);
+  const t_climb=Math.max(0,(crz_da-dep.da)/init_fpm);
+  const seg_fuel=+(gph*1.15*(t_climb/60)).toFixed(2);
+  const res_fuel=(reserve_min/60)*d.res_gph;
+  const avail_fuel=Math.max(0,fuel_dep-d.unusable_gl-seg_fuel-res_fuel-d.taxi_gl);
+  const range_crz=(gs/gph)*avail_fuel;
+  const flight_time=(avail_fuel/gph)*60;
+  const surf_val=surf,to_roll=approxTORoll(dep.da,dep_wgt,dep_wind,surf_val,ac);
+  const to_clr=approxTOClr(dep.da,dep_wgt,dep_wind,surf_val,ac);
+  const ldg_roll=approxLDGRoll(arr.da,arr_wind,ac),ldg_clr=approxLDGClr(arr.da,arr_wind,ac);
+
+  lastR={dep,crz_da,crz_dt,arr,gph,tas,gs,init_fpm,seg_fuel,res_fuel,avail_fuel,range_crz,flight_time,to_roll,to_clr,ldg_roll,ldg_clr,rwy_dep,rwy_arr,fuel_dep,reserve_min,ac,pwr,dep_wgt,max_payload,payload_real};
+
+  setText('da_dep',fmt(dep.da));setText('da_crz',fmt(crz_da));setText('da_arr',fmt(arr.da));
+  setText('dt_crz',(crz_dt>=0?'+':'')+crz_dt.toFixed(1));
+  setText('range_nm',fmt(range_crz));setText('flight_time',fmt(flight_time));
+  // Show ISA-corrected TAS with delta annotation
+  const tas_delta=crz?(tas-tas_poh):0;
+  const tas_delta_str=tas_delta===0?'':(tas_delta>0?` (+${Math.round(tas_delta)})`:` (${Math.round(tas_delta)})`);
+  setText('tas_kts',tas+(ac==='BONANZA'?'':tas_delta_str));
+  setText('gs_kts',Math.round(gs));
+  setText('to_roll',to_roll);setText('to_clr',to_clr);setText('init_fpm',fmt(init_fpm));
+  setText('seg_fuel',seg_fuel.toFixed(2));setText('res_fuel',res_fuel.toFixed(2));
+  // Show ISA-corrected GPH with delta
+  const gph_delta=crz?(gph-gph_poh):0;
+  const gph_delta_str=gph_delta===0?'':(gph_delta>0?` (+${gph_delta.toFixed(1)})`:` (${gph_delta.toFixed(1)})`);
+  setText('gph',gph.toFixed(1)+(ac==='BONANZA'?'':gph_delta_str));
+  setText('avail_fuel',avail_fuel.toFixed(2));
+  // ISA correction note
+  const isa_note_el=document.getElementById('isa_corr_note');
+  if(isa_note_el){
+    if(ac==='BONANZA'||!crz||Math.abs(crz.dt_isa)<1){
+      isa_note_el.style.display='none';
+    } else {
+      isa_note_el.style.display='block';
+      const sign=crz.dt_isa>0?'+':'';
+      isa_note_el.innerHTML=`ℹ️ Corrección ISA aplicada (ΔT=${sign}${crz.dt_isa}°C): TAS POH ${tas_poh} kt → <strong>${tas} kt</strong> · GPH POH ${gph_poh.toFixed(1)} → <strong>${gph.toFixed(1)}</strong> · Factor √(T/T<sub>ISA</sub>) = ${crz.factor}`;
+    }
+  }
+
+  const rcon=range_crz*0.85;
+  const fmp=avail_fuel>0?Math.min(100,(avail_fuel/(res_fuel+avail_fuel))*100):0;
+
+  // Margin canvas chart (safety tab)
+  // min-power TAS from lowest power table
+  // Min-power TAS: lowest power table, sea level (conservative for reserve range)
+  const res_tas_val = (function(){
+    const t=CRZ_TABLE[ac]; if(!t) return 90;
+    const p=Math.min(...Object.keys(t).map(Number));
+    return t[p].tas[0];
+  })();
+  lastMarginData = {route_nm, range_max:range_crz, tas_cruise:tas, gph_cruise:gph,
+    res_dep:res_fuel, res_gph:d.res_gph, res_tas:res_tas_val, source:'preflight'};
+  lastMarginData={route_nm, range_max:range_crz, tas_cruise:tas, gph_cruise:gph, res_dep:res_fuel, res_gph:d.res_gph, res_tas:res_tas_val, source:'preflight'};
+  if(marginSource==='preflight') updateMarginDisplay(lastMarginData);
+
+  const tos=Math.round(to_roll*1.25),tcs=Math.round(to_clr*1.25),ldrs=Math.round(ldg_roll*1.25),ldcs=Math.round(ldg_clr*1.25);
+  setText('to_roll_safe',tos);setText('to_clr_safe',tcs);setText('ldg_roll_safe',ldrs);setText('ldg_clr_safe',ldcs);
+  setBadge('to_roll_badge',tos,rwy_dep);setBadge('to_clr_badge',tcs,rwy_dep);
+  setBadge('ldg_roll_badge',ldrs,rwy_arr);setBadge('ldg_clr_badge',ldcs,rwy_arr);
+  buildAlerts(lastR,tos,tcs,ldrs,ldcs,rcon,fmp);
+
+  // --- Transfer pre-flight values to inflight tab (always, calc is one-way: pre→flight) ---
+  // calcInflight() changes do NOT write back to preflight
+  setVal('flt_qnh', dep_qnh);
+  const crz_oat_for_inflight = +(dep_oat - 1.98*((crz_alt - dep_elev)/1000)).toFixed(1);
+  setVal('flt_oat', crz_oat_for_inflight);
+  setVal('flt_alt', crz_alt);
+  setVal('flt_wind', crz_wind);
+  setVal('flt_dist_rem', route_nm > 0 ? route_nm : '');
+  // Tank %: raw gauge = fuel_dep / max_fuel — only transfer once or when fuel_dep changes
+  const flt_fuel_pct = Math.min(100, Math.max(0, Math.round((fuel_dep / d.fuel) * 100)));
+  if(!inflightFuelSet || getV('flt_fuel1') === 0){
+    setVal('flt_fuel1', flt_fuel_pct);
+    setVal('flt_fuel2', flt_fuel_pct);
+    inflightFuelSet = true;
+  }
+  buildPwrPills();
+
+  // --- Pre-flight fuel traffic light ---
+  const fuel_needed_route = route_nm > 0 ? (route_nm / Math.max(gs, 1)) * gph : 0;
+  const total_needed = d.unusable_gl + seg_fuel + fuel_needed_route + res_fuel + d.taxi_gl;
+  setFuelLight('pre_fuel_light','pre_fuel_text', fuel_dep, total_needed, res_fuel, seg_fuel, route_nm, avail_fuel, fuel_needed_route, range_crz, d.res_gph, res_tas_val, null);
+
+  // Inflight display must recalculate after preflight values are transferred
+  calcInflight();
+}
+
+function calcInflight(){
+  const alt=getV('flt_alt'),qnh=getV('flt_qnh'),oat=getV('flt_oat'),wind=getV('flt_wind');
+  const f1=getV('flt_fuel1')/100,f2=getV('flt_fuel2')/100;
+  const ac=currentAC,pwr=currentPwr,d=AC_DATA[ac];
+  const reserve_min=getV('reserve_min');
+
+  const ta=trueAlt(alt,qnh,oat);
+  const pa=alt+(qnh-1013.25)*30;
+  const t_isa=15-1.98*(pa/1000),dt=oat-t_isa;
+
+  const fuel_gl=((f1+f2)/2)*d.fuel;
+  const res=(reserve_min/60)*d.res_gph;
+  const dist_rem=getV('flt_dist_rem');
+  const crz=getCruiseData(ac,pwr,pa,oat);  // pass real OAT for ISA correction
+  const gph=crz?crz.gph_c:10, tas=crz?crz.tas_c:100, gs=Math.round(tas+wind);
+  const usable=Math.max(0,fuel_gl-res);
+  const range_left=Math.round((gs/gph)*usable);
+  const time_left=Math.round((usable/gph)*60);  // usable already excludes reserve
+
+  setText('flt_true_alt',fmt(ta));
+  setText('flt_pa',fmt(Math.round(pa)));
+  setText('flt_tisa',t_isa.toFixed(1));
+  setText('flt_dt',(dt>=0?'+':'')+dt.toFixed(1));
+  setText('flt_fuel_gl',fuel_gl.toFixed(1));
+  setText('flt_gs',gs);
+  setText('flt_range_left',range_left);
+  setText('flt_time_left',Math.max(0,time_left));
+
+  if(crz){
+    setText('flt_rpm',crz.rpm);
+    setText('flt_inhg',crz.inhg.toFixed(1));
+    // Show corrected GPH and TAS with delta vs POH
+    const gph_d=crz.gph_c-crz.gph, tas_d=crz.tas_c-crz.tas;
+    const fmtD=(v,dec)=>v===0?'':(v>0?` +${v.toFixed(dec)}`:` ${v.toFixed(dec)}`);
+    setText('flt_gph_disp', crz.gph_c.toFixed(1)+fmtD(gph_d,1));
+    setText('flt_tas_disp', crz.tas_c+(ac==='BONANZA'?'':fmtD(tas_d,0)));
+    // ISA correction note for inflight
+    const fn=document.getElementById('flt_isa_note');
+    if(fn){
+      if(ac==='BONANZA'||Math.abs(crz.dt_isa)<1){fn.style.display='none';}
+      else{
+        fn.style.display='block';
+        const sign=crz.dt_isa>0?'+':'';
+        fn.textContent=`ISA${sign}${crz.dt_isa}°C → TAS POH ${crz.tas}→${crz.tas_c} kt · GPH POH ${crz.gph}→${crz.gph_c.toFixed(1)}`;
+      }
+    }
+  }
+  const md=AC_DATA[ac];
+  setText('flt_mix_mode',md.mix_mode);
+  const pk=md.mix_egt_peak, tg=md.mix_egt_target, df=Math.abs(pk-tg);
+  const lean=md.lean_side;  // true=LOP (empobrecer más allá del pico), false=ROP (enriquecer desde el pico)
+  if(df<3) setText('flt_egt_target',`Peak EGT ~${pk}°F (mantener en pico)`);
+  else if(lean) setText('flt_egt_target',`Pico ~${pk}°F → empobrecer ${df}°F más allá → LOP ~${tg}°F`);
+  else setText('flt_egt_target',`Pico ~${pk}°F → enriquecer ${df}°F hacia el rico → ROP ~${tg}°F`);
+
+  // Fuel status badge (legacy small badge in atmosphere card)
+  const badge=document.getElementById('flt_fuel_badge');
+  if(fuel_gl<res){badge.textContent='🚫 BAJO RESERVA';badge.className='badge badge-danger';}
+  else if(fuel_gl<res*1.3||time_left<30){badge.textContent='⚠️ VIGILAR';badge.className='badge badge-warn';}
+  else{badge.textContent='✅ NORMAL';badge.className='badge badge-ok';}
+
+  // Traffic light: avail_crz in flight = usable (fuel above reserve, no climb deduction since already airborne)
+  // after_dest = usable - fuel_needed_dest; thresholds relative to res (same as pre-flight)
+  const fuel_needed_dest = dist_rem > 0 ? (dist_rem / Math.max(Math.abs(gs), 1)) * gph : 0;
+  // Min-power TAS for inflight
+  const res_tas_flt = (function(){
+    const t=CRZ_TABLE[ac]; if(!t) return 90;
+    const p=Math.min(...Object.keys(t).map(Number)); return t[p].tas[0];
+  })();
+  setFuelLight('flt_fuel_light','flt_fuel_text', fuel_gl, fuel_needed_dest + res, res, 0, dist_rem, usable, fuel_needed_dest, range_left, d.res_gph, res_tas_flt, null);
+  // Store inflight margin data for margin tab selector
+  const range_flt = Math.max(0,(gs/gph)*usable);
+  lastMarginData_flt = {route_nm:dist_rem, range_max:range_flt, tas_cruise:tas, gph_cruise:gph,
+    res_dep:res, res_gph:d.res_gph, res_tas:res_tas_flt, source:'inflight'};
+  if(marginSource==='inflight') updateMarginDisplay(lastMarginData_flt);
+}
+
+// ============================================================
+// ============================================================
+// MARGEN DE SEGURIDAD — semáforo de combustible
+//
+// Thresholds based on spreadsheet formulas (Libro1.xlsx):
+//   range_max = maximum range with available fuel (NM)
+//   Green/Orange threshold: range_max × 0.85  (15% margin)
+//   Orange/Red threshold:   range_max          (0% margin)
+//
+//   GREEN:  planned_dist ≤ range_max × 0.85
+//   ORANGE: range_max × 0.85 < planned_dist ≤ range_max
+//   RED:    planned_dist > range_max
+//
+// Conservative distance = planned_dist × 1.15
+// Excess over range (conservative) = MAX(0, planned_dist×1.15 − range_max)
+// Reserve fuel consumed by excess = (excess / tas_cruise) × gph_cruise
+// Available reserve at dest (J) = res_dep − fuel_consumed_by_excess
+// Available reserve for bar = MIN(res_dep, J)  [J can go negative in extreme red]
+// ============================================================
+
+function computeMargin(route_nm, range_max, tas_cruise, gph_cruise, res_dep, res_gph, res_tas){
+  // Thresholds
+  const th_green  = range_max * 0.85;  // green/orange boundary
+  const th_red    = range_max;          // orange/red boundary
+
+  // margin % = (range_max - planned) / range_max
+  const margin_pct = route_nm > 0 ? (range_max - route_nm) / range_max * 100 : null;
+
+  // Conservative excess and remaining reserve
+  const dist_c = route_nm * 1.15;
+  const excess_c = Math.max(0, dist_c - range_max);
+  const fuel_from_reserve = tas_cruise > 0 ? (excess_c / tas_cruise) * gph_cruise : 0;
+  const J = res_dep - fuel_from_reserve;
+  const avail_res = Math.min(res_dep, Math.max(0, J));
+
+  // Reserve stats at dest (using available reserve)
+  // Green/Orange: full reserve at cruise + min-power extension
+  // Red: degraded reserve
+  const res_cruise_min = avail_res / gph_cruise * 60;
+  const res_cruise_nm  = res_cruise_min / 60 * tas_cruise;
+  const res_minpwr_min = avail_res / res_gph * 60;
+  const res_minpwr_nm  = res_minpwr_min / 60 * res_tas;
+
+  // Full (departure) reserve stats — for label display
+  const full_res_min = res_dep / res_gph * 60;
+  const full_res_nm  = full_res_min / 60 * res_tas;
+
+  // State
+  let state;
+  if(!route_nm || route_nm <= 0) state = 'no_route';
+  else if(route_nm <= th_green)  state = 'green';
+  else if(route_nm <= th_red)    state = 'orange';
+  else                            state = 'red';
+
+  return {state, margin_pct, th_green, th_red, range_max, route_nm,
+          avail_res, J, res_dep,
+          res_cruise_min, res_cruise_nm, res_minpwr_min, res_minpwr_nm,
+          full_res_min, full_res_nm,
+          gph_cruise, tas_cruise, res_gph, res_tas};
+}
+
+function setFuelLight(lid, tid, fuel_onboard, total_needed, res, seg,
+                      route_nm, avail_crz, fuel_route, range_max,
+                      res_gph, res_tas, fid){
+  const el=document.getElementById(lid), tx=document.getElementById(tid);
+  if(!el||!tx) return;
+  el.className=el.className.replace(/fl-(green|orange|red)/g,'').trim();
+
+  // Derive cruise TAS from range_max and avail_crz+fuel_route (approximate for traffic light)
+  // range_max = (tas_cruise/gph_cruise)*avail_crz → tas/gph = range_max/avail_crz
+  // fuel_route = (route_nm/tas_cruise)*gph_cruise
+  // We reconstruct tas_cruise from the fuel_route ratio if possible
+  const avail_total = avail_crz + fuel_route; // approximate total cruise fuel
+  const tas_approx  = avail_total>0 && route_nm>0
+    ? (route_nm / fuel_route) * (res_gph)   // rough: won't be exact, but fine for thresholds
+    : 0;
+
+  // Use direct threshold logic (same as computeMargin) without needing tas_cruise
+  const th_green = range_max * 0.85;
+
+  // Conservative excess: dist*1.15 beyond range_max uses reserve fuel
+  // Excess_c = MAX(0, route_nm*1.15 - range_max) flown at cruise speed
+  // Since we don't have tas_cruise here precisely, compute J via fuel_route ratio:
+  // fuel per NM at cruise = fuel_route / route_nm (when route_nm>0)
+  const fpm = route_nm>0 ? fuel_route/route_nm : 0; // GPH/TAS = gl/NM
+  const excess_c = route_nm>0 ? Math.max(0, route_nm*1.15 - range_max) : 0;
+  const fuel_from_res = excess_c * fpm;
+  const J = res - fuel_from_res;
+  const avail_res = Math.min(res, Math.max(0, J));
+  const res_min_full = res / res_gph * 60;
+  const res_nm_full  = res_tas>0 ? res_min_full/60*res_tas : 0;
+  const res_min_avail = avail_res / res_gph * 60;
+  const res_nm_avail  = res_tas>0 ? res_min_avail/60*res_tas : 0;
+
+  let cls, msg;
+  if(!route_nm || route_nm<=0){
+    cls='fl-green';
+    msg=`Rango disponible: ${Math.round(range_max)} NM · Reserva: ${res_min_full.toFixed(0)} min · ${res_nm_full.toFixed(0)} NM`;
+  } else if(route_nm<=th_green){
+    cls='fl-green';
+    const nm_to_orange=Math.round(th_green-route_nm);
+    const nm_to_red=Math.round(range_max-route_nm);
+    const pct=Math.round((range_max-route_nm)/range_max*100);
+    msg=`Disponibles ${nm_to_orange} NM adicionales antes de naranja, ${nm_to_red} NM antes de rojo. Margen del ${pct}%`;
+  } else if(route_nm<=range_max){
+    cls='fl-orange';
+    const pct=Math.round((range_max-route_nm)/range_max*100);
+    msg=`Solo ${pct}% de margen sobre consumo previsto después del 15% de margen de seguridad. ${res_min_avail.toFixed(0)} min y ${res_nm_avail.toFixed(0)} NM de reserva en destino`;
+  } else {
+    cls='fl-red';
+    msg=`Solo ${res_min_avail.toFixed(0)} min y ${res_nm_avail.toFixed(0)} NM de reserva en destino (con margen de seguridad del 15%)`;
+  }
+
+  el.classList.add(cls);
+  tx.textContent=msg;
+}
+
+// ─── Canvas chart for Márgenes tab ─────────────────────────────────────────
+function setMarginSource(src){
+  marginSource=src;
+  document.getElementById('margin-src-pre').className='pwr-pill'+(src==='preflight'?' active':'');
+  document.getElementById('margin-src-flt').className='pwr-pill'+(src==='inflight'?' active':'');
+  const data = src==='inflight' ? lastMarginData_flt : lastMarginData;
+  if(data) updateMarginDisplay(data);
+}
+
+function drawRangeChart(m){
+  const c1=document.getElementById('range_canvas');
+  const c2=document.getElementById('reserve_canvas');
+  if(!c1||!c2||!m) return;
+
+  // ── TOP CHART: Margin bar ─────────────────────────────────────────────────
+  const ctx1=c1.getContext('2d'), W=c1.width, H=c1.height;
+  ctx1.clearRect(0,0,W,H);
+  ctx1.fillStyle='#0a0d14'; ctx1.fillRect(0,0,W,H);
+
+  const ml=10, mr=10, mt=42, mb=38;
+  const cW=W-ml-mr, cH=H-mt-mb;
+
+  // Compute extra markers for red zone:
+  // nm_J0: planned distance where J=0 (0 reserva con 15%)
+  //   J = res - (dist*1.15 - range_max)/tas_cruise * gph_cruise = 0
+  //   dist*1.15 - range_max = res * tas_cruise / gph_cruise
+  //   dist = (range_max + res*tas_cruise/gph_cruise) / 1.15
+  const res_range_cruise = m.res_dep * m.tas_cruise / m.gph_cruise; // NM covered by full reserve at cruise
+  const nm_J0 = (m.range_max + res_range_cruise) / 1.15;
+
+  // nm_D0: planned distance where D=0 (0 reserva crucero, without 15% factor)
+  //   D = res - MAX(0, dist - range_max)/tas_cruise * gph_cruise = 0
+  //   dist - range_max = res*tas_cruise/gph_cruise
+  const nm_D0 = m.range_max + res_range_cruise;
+
+  // Scale: left = MIN(route_nm, range_max*0.75); right = nm_D0 * 1.06
+  const left_nm  = m.route_nm>0 ? Math.min(m.route_nm*0.97, m.range_max*0.75) : m.range_max*0.70;
+  const right_nm = nm_D0 * 1.06;
+  const sX=nm=>ml+Math.max(0,Math.min(1,(nm-left_nm)/(right_nm-left_nm)))*cW;
+
+  const bar_y=mt, bar_h=cH;
+  const x_green = sX(m.th_green);
+  const x_red   = sX(m.th_red);
+  const x_j0    = sX(nm_J0);
+  const x_d0    = sX(nm_D0);
+
+  // Zone fills (solid, no sine waves)
+  const roundRect=(x,y,w,h,r)=>{
+    if(w<=0) return;
+    ctx1.beginPath();
+    ctx1.moveTo(x+r,y); ctx1.lineTo(x+w-r,y);
+    ctx1.arcTo(x+w,y,x+w,y+r,r); ctx1.lineTo(x+w,y+h-r);
+    ctx1.arcTo(x+w,y+h,x+w-r,y+h,r); ctx1.lineTo(x+r,y+h);
+    ctx1.arcTo(x,y+h,x,y+h-r,r); ctx1.lineTo(x,y+r);
+    ctx1.arcTo(x,y,x+r,y,r); ctx1.closePath();
+  };
+
+  // Green
+  ctx1.fillStyle='rgba(0,220,110,0.22)'; roundRect(ml,bar_y,x_green-ml,bar_h,3); ctx1.fill();
+  ctx1.strokeStyle='rgba(0,220,110,0.55)'; ctx1.lineWidth=1.5; roundRect(ml,bar_y,x_green-ml,bar_h,3); ctx1.stroke();
+  // Orange
+  ctx1.fillStyle='rgba(255,190,0,0.20)'; roundRect(x_green,bar_y,x_red-x_green,bar_h,0); ctx1.fill();
+  ctx1.strokeStyle='rgba(255,190,0,0.55)'; ctx1.lineWidth=1.5; roundRect(x_green,bar_y,x_red-x_green,bar_h,0); ctx1.stroke();
+  // Red (to nm_J0)
+  if(x_j0>x_red){
+    ctx1.fillStyle='rgba(255,60,60,0.20)'; roundRect(x_red,bar_y,x_j0-x_red,bar_h,0); ctx1.fill();
+    ctx1.strokeStyle='rgba(255,60,60,0.55)'; ctx1.lineWidth=1.5; roundRect(x_red,bar_y,x_j0-x_red,bar_h,0); ctx1.stroke();
+  }
+  // Dark red (nm_J0 → nm_D0)
+  if(x_d0>x_j0){
+    ctx1.fillStyle='rgba(180,30,30,0.22)'; roundRect(x_j0,bar_y,x_d0-x_j0,bar_h,0); ctx1.fill();
+    ctx1.strokeStyle='rgba(180,30,30,0.55)'; ctx1.lineWidth=1.5; roundRect(x_j0,bar_y,x_d0-x_j0,bar_h,0); ctx1.stroke();
+  }
+
+  // Zone % labels (top) and NM (bottom)
+  ctx1.font='bold 17px Barlow Condensed';
+  const zoneLabels=[
+    {x:sX(m.range_max*0.75), pct:'25%', nm:Math.round(m.range_max*0.75), col:'rgba(0,220,110,0.9)'},
+    {x:sX(m.th_green),       pct:'15%', nm:Math.round(m.th_green),        col:'rgba(255,190,0,0.9)'},
+    {x:sX(m.th_red),         pct:'0%',  nm:Math.round(m.th_red),          col:'rgba(255,80,80,0.9)'},
+  ];
+  zoneLabels.forEach(({x,pct,nm,col})=>{
+    if(x<ml+5||x>ml+cW-5) return;
+    ctx1.fillStyle=col; ctx1.textAlign='center';
+    ctx1.fillText(pct,x,bar_y-6);
+    ctx1.fillText(nm+' NM',x,bar_y+bar_h+22);
+    // Tick line
+    ctx1.strokeStyle=col; ctx1.lineWidth=1; ctx1.beginPath();
+    ctx1.moveTo(x,bar_y); ctx1.lineTo(x,bar_y+bar_h); ctx1.stroke();
+  });
+
+  // Red-zone extra markers (top label + NM bottom)
+  const extraMarkers=[
+    {x:x_j0, nm:Math.round(nm_J0), top:'0 reserva c/15%', col:'rgba(220,80,80,0.9)'},
+    {x:x_d0, nm:Math.round(nm_D0), top:'0 reserva crucero', col:'rgba(160,30,30,0.9)'},
+  ];
+  extraMarkers.forEach(({x,nm,top,col})=>{
+    if(x<ml+5||x>ml+cW+10) return;
+    ctx1.fillStyle=col; ctx1.textAlign='center';
+    ctx1.font='bold 14px Barlow Condensed';
+    ctx1.fillText(top,x,bar_y-18);
+    ctx1.font='bold 16px Barlow Condensed';
+    ctx1.fillText(nm+' NM',x,bar_y+bar_h+22);
+    ctx1.strokeStyle=col; ctx1.lineWidth=1; ctx1.setLineDash([3,3]);
+    ctx1.beginPath(); ctx1.moveTo(x,bar_y); ctx1.lineTo(x,bar_y+bar_h); ctx1.stroke();
+    ctx1.setLineDash([]);
+  });
+
+  // Route marker (triangle + dashed line)
+  if(m.route_nm>0){
+    const xr=sX(m.route_nm);
+    const mc=m.state==='green'?'#00e87a':m.state==='orange'?'#ffd600':'#ff4444';
+    ctx1.strokeStyle=mc; ctx1.lineWidth=2.5; ctx1.setLineDash([5,3]);
+    ctx1.beginPath(); ctx1.moveTo(xr,bar_y-2); ctx1.lineTo(xr,bar_y+bar_h+2); ctx1.stroke();
+    ctx1.setLineDash([]);
+    // Triangle pointer at top
+    ctx1.fillStyle=mc;
+    ctx1.beginPath(); ctx1.moveTo(xr-7,bar_y-2); ctx1.lineTo(xr+7,bar_y-2); ctx1.lineTo(xr,bar_y+9); ctx1.closePath(); ctx1.fill();
+    // % and NM labels near marker
+    const right_side=xr>ml+cW*0.55;
+    ctx1.fillStyle=mc; ctx1.font='bold 20px Barlow Condensed';
+    ctx1.textAlign=right_side?'right':'left';
+    const margin_pct=m.margin_pct!==null?m.margin_pct.toFixed(1)+'%':'';
+    ctx1.fillText(Math.round(m.route_nm)+' NM',xr+(right_side?-10:10),bar_y+bar_h+22);
+    ctx1.fillText(margin_pct,xr+(right_side?-10:10),bar_y-6);
+  }
+
+  // ── BOTTOM: Two reserve bars (stacked) ───────────────────────────────────
+  const ctx2=c2.getContext('2d'), W2=c2.width, H2=c2.height;
+  ctx2.clearRect(0,0,W2,H2);
+  ctx2.fillStyle='#0a0d14'; ctx2.fillRect(0,0,W2,H2);
+
+  const ml2=10, mr2=10, bh2=34, gap2=10, label_h=18;
+  const total_bars_h = 2*(bh2+label_h)+gap2;
+  const mt2=Math.round((H2-total_bars_h)/2);
+
+  // Scale: max = full_res_nm * 1.08
+  const scale_max = Math.max(m.full_res_nm, m.res_minpwr_nm) * 1.10 || 120;
+  const sX2=nm=>ml2+Math.max(0,Math.min(1,nm/scale_max))*(W2-ml2-mr2);
+
+  // Row 1: Crucero speed (blue tones)
+  const y1=mt2;
+  const x_crz=sX2(m.res_cruise_nm);
+  // Filled bar - blue
+  const g1=ctx2.createLinearGradient(ml2,0,x_crz,0);
+  g1.addColorStop(0,'rgba(30,130,220,0.45)'); g1.addColorStop(1,'rgba(30,180,255,0.35)');
+  ctx2.fillStyle=g1; ctx2.fillRect(ml2,y1,x_crz-ml2,bh2);
+  ctx2.strokeStyle='rgba(60,160,255,0.8)'; ctx2.lineWidth=1.5; ctx2.strokeRect(ml2,y1,x_crz-ml2,bh2);
+  // Label inside bar
+  ctx2.fillStyle='rgba(180,220,255,0.95)'; ctx2.font='bold 18px Barlow Condensed'; ctx2.textAlign='center';
+  const lbl1=`${m.res_cruise_nm.toFixed(0)} NM  ·  ${m.res_cruise_min.toFixed(0)} min`;
+  ctx2.fillText(lbl1,ml2+(x_crz-ml2)/2,y1+bh2/2+6);
+  // Row label
+  ctx2.fillStyle='rgba(100,170,255,0.75)'; ctx2.font='14px Barlow Condensed'; ctx2.textAlign='left';
+  ctx2.fillText('Crucero '+Math.round(m.tas_cruise)+' kt',ml2,y1+bh2+label_h-3);
+
+  // Row 2: Min power (lighter blue)
+  const y2=y1+bh2+label_h+gap2;
+  const x_mp=sX2(m.res_minpwr_nm);
+  const g2=ctx2.createLinearGradient(ml2,0,x_mp,0);
+  g2.addColorStop(0,'rgba(20,80,160,0.50)'); g2.addColorStop(1,'rgba(60,130,210,0.40)');
+  ctx2.fillStyle=g2; ctx2.fillRect(ml2,y2,x_mp-ml2,bh2);
+  ctx2.strokeStyle='rgba(80,140,220,0.8)'; ctx2.lineWidth=1.5; ctx2.strokeRect(ml2,y2,x_mp-ml2,bh2);
+  // Label inside bar
+  ctx2.fillStyle='rgba(150,190,255,0.95)'; ctx2.font='bold 18px Barlow Condensed'; ctx2.textAlign='center';
+  const lbl2=`${m.res_minpwr_nm.toFixed(0)} NM  ·  ${m.res_minpwr_min.toFixed(0)} min`;
+  ctx2.fillText(lbl2,ml2+(x_mp-ml2)/2,y2+bh2/2+6);
+  // Row label
+  ctx2.fillStyle='rgba(80,130,200,0.75)'; ctx2.font='14px Barlow Condensed'; ctx2.textAlign='left';
+  ctx2.fillText('Mín power '+Math.round(m.res_tas)+' kt',ml2,y2+bh2+label_h-3);
+
+  // Reserve stats label below canvases
+  const rstl=document.getElementById('reserve_stats_lbl');
+  if(rstl){
+    const src_lbl=m.source==='inflight'?'En vuelo':'Pre-vuelo';
+    rstl.innerHTML=`<strong>Reserva inicial</strong> [${src_lbl}] · ${m.res_dep.toFixed(1)} gl · ${m.res_gph.toFixed(1)} GPH / ${Math.round(m.res_tas)} kt mín power → <strong>${m.full_res_min.toFixed(0)} min · ${m.full_res_nm.toFixed(0)} NM</strong>`;
+  }
+}
+
+// Update range chart + message from calc() data
+function updateMarginDisplay(data){
+  if(!data) return;
+  const {route_nm, range_max, tas_cruise, gph_cruise, res_dep, res_gph, res_tas, source}=data;
+  const m = computeMargin(route_nm, range_max, tas_cruise, gph_cruise, res_dep, res_gph, res_tas);
+  m.source = source || 'preflight';  // add source to m for drawRangeChart label
+  drawRangeChart(m);
+
+  // Update message text
+  const msgEl=document.getElementById('range_msg');
+  if(!msgEl) return;
+  const colors={green:'rgba(0,232,122,0.12)',orange:'rgba(255,200,0,0.1)',red:'rgba(255,58,58,0.1)',no_route:'var(--panel2)'};
+  const borders={green:'rgba(0,232,122,0.3)',orange:'rgba(255,200,0,0.35)',red:'rgba(255,58,58,0.35)',no_route:'var(--border)'};
+  msgEl.style.background=colors[m.state]||colors.no_route;
+  msgEl.style.borderColor=borders[m.state]||borders.no_route;
+
+  if(m.state==='no_route'){
+    msgEl.textContent=`Rango máximo disponible: ${Math.round(range_max)} NM. Introduce la distancia de ruta para ver el margen.`;
+  } else if(m.state==='green'){
+    const nm_to_orange=Math.round(m.th_green - m.route_nm);
+    const nm_to_red=Math.round(m.range_max - m.route_nm);
+    const pct=Math.round(m.margin_pct);
+    msgEl.textContent=`Disponibles ${nm_to_orange} NM adicionales antes de naranja, ${nm_to_red} NM antes de rojo. Margen del ${pct}%`;
+  } else if(m.state==='orange'){
+    const pct=Math.round(m.margin_pct);
+    msgEl.textContent=`Solo ${pct}% de margen sobre consumo previsto después del 15% de margen de seguridad. ${m.res_minpwr_min.toFixed(0)} min y ${m.res_minpwr_nm.toFixed(0)} NM de reserva en destino`;
+  } else {
+    msgEl.textContent=`Solo ${m.res_minpwr_min.toFixed(0)} min y ${m.res_minpwr_nm.toFixed(0)} NM de reserva en destino (con margen de seguridad del 15%)`;
+  }
+  return m;
+}
+
+function setVal(id,v){ const el=document.getElementById(id); if(el&&v!==''&&v!==undefined) el.value=v; }
+
+// ============================================================
+// MIXTURE PROCEDURE
+// ============================================================
+function updateMixtureProcedure(){
+  const d=AC_DATA[currentAC];
+  document.getElementById('mix_ac_name').textContent=d.name;
+  document.getElementById('mix_procedure').innerHTML=
+    `<p style="font-size:.82rem;color:var(--text);margin-bottom:10px;line-height:1.5">${d.mix_desc}</p>`+
+    d.mix_steps.map((s,i)=>`<div class="warn-box info" style="margin-bottom:5px"><span class="warn-icon" style="min-width:18px;text-align:center;font-style:normal">${i+1}</span><span style="font-size:.8rem">${s}</span></div>`).join('');
+  document.getElementById('mix_graph_note').innerHTML=
+    `<strong>${d.name}:</strong> ${d.mix_mode_short}. Pico EGT ref.: ${d.mix_egt_peak}°F. Objetivo operacional: ${d.mix_egt_target}°F.`;
+}
+
+// ============================================================
+// MIXTURE CHART
+// ============================================================
+function drawMixtureChart(){
+  const canvas=document.getElementById('mix_canvas');
+  if(!canvas) return;
+  const ctx=canvas.getContext('2d');
+  const W=canvas.width, H=canvas.height;
+  const d=AC_DATA[currentAC];
+  ctx.clearRect(0,0,W,H);
+
+  // ml=left(Y labels), mr=right, mt=top(peak label), mb=bottom(x labels+obj label)
+  const ml=56, mr=16, mt=32, mb=78;
+  const cW=W-ml-mr, cH=H-mt-mb;
+  const EGT_MIN=900, EGT_MAX=1600;
+  const sY=v=>mt+cH-(v-EGT_MIN)/(EGT_MAX-EGT_MIN)*cH;
+  const sX=v=>ml+v/100*cW;
+
+  // Background
+  ctx.fillStyle='#0a0d14'; ctx.fillRect(0,0,W,H);
+
+  // Danger zone (subtle, no text inside chart area)
+  ctx.fillStyle='rgba(255,40,40,0.07)';
+  ctx.fillRect(ml,mt,sX(18)-ml,cH);
+  ctx.strokeStyle='rgba(255,40,40,0.18)';ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(sX(18),mt);ctx.lineTo(sX(18),mt+cH);ctx.stroke();
+
+  // Grid + Y-axis labels
+  ctx.strokeStyle='#1a2840';ctx.lineWidth=1;
+  [900,1000,1100,1200,1300,1400,1500,1600].forEach(v=>{
+    ctx.beginPath();ctx.moveTo(ml,sY(v));ctx.lineTo(ml+cW,sY(v));ctx.stroke();
+    ctx.fillStyle='#6080a0';ctx.font='14px monospace';ctx.textAlign='right';
+    ctx.fillText(v,ml-5,sY(v)+5);
+  });
+  // X-axis % tick labels — in the space between chart bottom and mb area
+  [0,25,50,75,100].forEach(v=>{
+    ctx.strokeStyle='#1a2840';
+    ctx.beginPath();ctx.moveTo(sX(v),mt);ctx.lineTo(sX(v),mt+cH);ctx.stroke();
+    ctx.fillStyle='#6080a0';ctx.font='14px monospace';ctx.textAlign='center';
+    ctx.fillText(v+'%',sX(v),mt+cH+16);
+  });
+
+  // EGT curve
+  const peak_x=62, pk=d.mix_egt_peak;
+  const pts=[];
+  for(let x=0;x<=100;x++){
+    let y;
+    if(x<=peak_x){const t=x/peak_x; y=EGT_MIN+280+(pk-EGT_MIN-280)*Math.pow(t,1.6);}
+    else{const t=(x-peak_x)/(100-peak_x); y=pk-(pk-EGT_MIN-80)*Math.pow(t,1.1);}
+    pts.push([x,y]);
+  }
+  // Glow fill
+  const grd=ctx.createLinearGradient(0,mt,0,mt+cH);
+  grd.addColorStop(0,'rgba(0,200,255,0.10)');grd.addColorStop(1,'rgba(0,200,255,0)');
+  ctx.beginPath();
+  pts.forEach(([x,y],i)=>{const px=sX(x),py=sY(y);if(i===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);});
+  ctx.lineTo(sX(100),mt+cH);ctx.lineTo(sX(0),mt+cH);ctx.closePath();
+  ctx.fillStyle=grd;ctx.fill();
+  // Curve line
+  ctx.beginPath();ctx.strokeStyle='#00c8ff';ctx.lineWidth=2.5;
+  pts.forEach(([x,y],i)=>{const px=sX(x),py=sY(y);if(i===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);});
+  ctx.stroke();
+
+  // ── PEAK marker ──
+  const ppx=sX(peak_x), ppy=sY(pk);
+  ctx.beginPath();ctx.arc(ppx,ppy,6,0,Math.PI*2);
+  ctx.fillStyle='#ffd600';ctx.fill();
+  ctx.strokeStyle='#0a0d14';ctx.lineWidth=1.5;ctx.stroke();
+  // Tick up to top margin
+  ctx.strokeStyle='rgba(255,214,0,0.25)';ctx.lineWidth=1;ctx.setLineDash([2,3]);
+  ctx.beginPath();ctx.moveTo(ppx,ppy-7);ctx.lineTo(ppx,mt+2);ctx.stroke();ctx.setLineDash([]);
+  // Label in top margin (above chart)
+  ctx.fillStyle='#ffd600';ctx.textAlign='center';
+  ctx.font='bold 14px Barlow Condensed';
+  ctx.fillText('▲ PICO EGT  '+pk+'°F',ppx,mt-4);
+
+  // ── OBJECTIVE marker ──
+  const tg=d.mix_egt_target;
+  const lean=d.lean_side;
+  let tg_x_pct=peak_x;
+  if(Math.abs(tg-pk)>=3){
+    let best=peak_x, bestD=9999;
+    pts.forEach(([x,y])=>{
+      if(lean  && x<peak_x && Math.abs(y-tg)<bestD){bestD=Math.abs(y-tg);best=x;}
+      if(!lean && x>peak_x && Math.abs(y-tg)<bestD){bestD=Math.abs(y-tg);best=x;}
+    });
+    tg_x_pct=best;
+  }
+  const tpx=sX(tg_x_pct), tpy=sY(tg);
+  const tcol=lean?'#ff7040':'#00e87a';
+  ctx.beginPath();ctx.arc(tpx,tpy,6,0,Math.PI*2);
+  ctx.fillStyle=tcol;ctx.fill();
+  ctx.strokeStyle='#0a0d14';ctx.lineWidth=1.5;ctx.stroke();
+  // Dashed line to bottom of chart
+  ctx.strokeStyle=tcol+'50';ctx.lineWidth=1;ctx.setLineDash([2,3]);
+  ctx.beginPath();ctx.moveTo(tpx,tpy+7);ctx.lineTo(tpx,mt+cH);ctx.stroke();ctx.setLineDash([]);
+  // Objective label in bottom margin — left of dashed line if marker is in right half, else right
+  const obj_right=(tg_x_pct<55);
+  ctx.fillStyle=tcol;ctx.font='bold 14px Barlow Condensed';
+  ctx.textAlign=obj_right?'left':'right';
+  const obj_x=tpx+(obj_right?8:-8);
+  ctx.fillText('◆ OBJETIVO  '+tg+'°F',obj_x,mt+cH+34);
+  ctx.font='12px Barlow Condensed';ctx.fillStyle=tcol+'bb';
+  ctx.fillText(d.mix_mode_short,obj_x,mt+cH+50);
+
+  // Zone labels — small text in corners of chart, at top
+  ctx.fillStyle='rgba(220,60,60,0.8)';ctx.font='bold 12px Barlow Condensed';ctx.textAlign='left';
+  ctx.fillText('◄ POBRE',ml+4,mt+12);
+  ctx.fillStyle='rgba(80,180,80,0.65)';ctx.textAlign='right';
+  ctx.fillText('RICO ►',ml+cW-4,mt+12);
+
+  // Aircraft + power — top right above chart
+  ctx.fillStyle='rgba(0,200,255,0.38)';ctx.font='12px Barlow Condensed';ctx.textAlign='right';
+  ctx.fillText(d.name+' · '+currentPwr+'%',W-4,mt-4);
+
+  // X-axis label centred below %ticks
+  ctx.fillStyle='#5a7090';ctx.font='12px Barlow Condensed';ctx.textAlign='center';
+  ctx.fillText('← Empobrecimiento  ·  Posición mezcla  ·  Mezcla rica →',ml+cW/2,mt+cH+64);
+
+  // Y-axis label (rotated)
+  ctx.save();ctx.translate(10,mt+cH/2);ctx.rotate(-Math.PI/2);
+  ctx.fillStyle='#5a7090';ctx.font='12px Barlow Condensed';ctx.textAlign='center';
+  ctx.fillText('EGT (°F)',0,0);ctx.restore();
+}
+
+// ============================================================
+// UTILS
+// ============================================================
+function fmt(v){return Math.round(v).toLocaleString('es');}
+function setText(id,v){const el=document.getElementById(id);if(el)el.textContent=v;}
+function setBadge(id,val,avail){
+  const el=document.getElementById(id);if(!el)return;
+  if(val<avail*0.70){el.textContent='✅ OK';el.className='badge badge-ok';}
+  else if(val<avail){el.textContent='⚠️ AJUST';el.className='badge badge-warn';}
+  else{el.textContent='🚫 CORTO';el.className='badge badge-danger';}
+}
+function buildAlerts(r,tos,tcs,ldrs,ldcs,rcon,fmp){
+  const a=[];
+  if(r.payload_real>r.max_payload) a.push({t:'danger',i:'🚫',m:`Payload (${Math.round(r.payload_real)} kg) > máx. (${Math.round(r.max_payload)} kg). Reducir carga o combustible.`});
+  if(tos>r.rwy_dep) a.push({t:'danger',i:'🚫',m:`TO rodadura (${tos}m) > pista (${r.rwy_dep}m).`});
+  else if(tos>r.rwy_dep*0.8) a.push({t:'caution',i:'⚠️',m:`TO rodadura conservadora (${tos}m) > 80% de la pista.`});
+  if(tcs>r.rwy_dep) a.push({t:'danger',i:'🚫',m:`TO franqueo 50ft (${tcs}m) > pista disponible.`});
+  if(ldrs>r.rwy_arr) a.push({t:'danger',i:'🚫',m:`LDG rodadura (${ldrs}m) > pista destino (${r.rwy_arr}m).`});
+  if(ldcs>r.rwy_arr) a.push({t:'danger',i:'🚫',m:`LDG franqueo (${ldcs}m) > pista destino.`});
+  if(fmp<30) a.push({t:'danger',i:'🚫',m:`Margen combustible crítico (${fmp.toFixed(0)}%).`});
+  else if(fmp<50) a.push({t:'caution',i:'⚠️',m:`Margen combustible ajustado (${fmp.toFixed(0)}%).`});
+  if(r.crz_dt>15) a.push({t:'caution',i:'⚠️',m:`ISA+${r.crz_dt.toFixed(0)}°C: corrección de temperatura aplicada a TAS/GPH. Verificar datos en vuelo reales.`});
+  const box=document.getElementById('alerts_container');
+  box.innerHTML=a.length?a.map(x=>`<div class="warn-box ${x.t}"><span class="warn-icon">${x.i}</span><span>${x.m}</span></div>`).join(''):
+    '<div class="warn-box info"><span class="warn-icon">✅</span><span>Sin alertas. Parámetros dentro de límites normales.</span></div>';
+}
+
+function switchTab(name){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  ['preflight','performance','safety','inflight','mixture','aircraft'].forEach((n,i)=>{
+    if(n===name) document.querySelectorAll('.tab')[i].classList.add('active');
+  });
+  if(name==='mixture'){updateMixtureProcedure();drawMixtureChart();}
+  if(name==='safety'){
+    // Redraw when tab becomes visible (canvas rendering requires visible tab)
+    const data = marginSource==='inflight' ? lastMarginData_flt : lastMarginData;
+    if(data) updateMarginDisplay(data);
+  }
+}
+
+// ============================================================
+// INIT
+// ============================================================
+buildPwrPills();
+updateACSpecs();
+updateMixtureProcedure();
+calc();
+calcInflight();
+setTimeout(drawMixtureChart,150);
+</script>
+</body>
+</html>

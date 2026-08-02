@@ -1,0 +1,18 @@
+{
+  "name": "MiniEFB — Performance Calculator",
+  "short_name": "MiniEFB",
+  "description": "Electronic Flight Bag — calculadora de performance para aviación general",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0a0d14",
+  "theme_color": "#0a0d14",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='38' fill='%230a0d14'/%3E%3Ctext x='96' y='80' font-family='monospace' font-size='72' text-anchor='middle' fill='%2300c8ff'%3E✈%3C/text%3E%3Ctext x='96' y='145' font-family='Arial' font-size='28' font-weight='bold' text-anchor='middle' fill='%2300c8ff'%3EEFBm%3C/text%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
