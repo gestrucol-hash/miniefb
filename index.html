@@ -146,6 +146,96 @@
     .out-label{font-size:.92rem}
     .out-value{font-size:1.05rem}
   }
+
+#tab-turnwheel{--wind:#ff6eb4;--turn:#ffffff}
+#tab-turnwheel .vbox{background:var(--bg);border:1.5px solid var(--border);border-radius:9px;
+        padding:5px 10px;text-align:center;min-width:0}
+#tab-turnwheel .vbox .k{font-family:var(--head);font-size:.58rem;letter-spacing:1.2px;color:var(--dim);
+           display:block;text-transform:uppercase;white-space:nowrap}
+#tab-turnwheel .vbox .v{font-family:var(--mono);font-size:1.3rem;display:block;line-height:1.15}
+#tab-turnwheel .vbox.hdg{border-color:var(--accent)}
+#tab-turnwheel .vbox.hdg .v{color:var(--accent)}
+#tab-turnwheel .vbox.wind{border-color:var(--wind)}
+#tab-turnwheel .vbox.wind .v{color:var(--wind)}
+#tab-turnwheel .top-row{display:flex;gap:8px;margin-bottom:8px}
+#tab-turnwheel .top-row .vbox{flex:1}
+#tab-turnwheel #tw-hdgNum{background:transparent;border:none;color:var(--accent);font-family:var(--mono);
+          font-size:1.3rem;width:100%;text-align:center;padding:0;-webkit-appearance:none}
+#tab-turnwheel #tw-hdgNum:focus{outline:none}
+#tab-turnwheel .slider-row{display:flex;align-items:center;gap:9px;margin-bottom:9px}
+#tab-turnwheel .slider-end{font-family:var(--mono);font-size:.68rem;color:var(--dim);flex-shrink:0;width:28px;text-align:center}
+#tab-turnwheel input[type=range]{-webkit-appearance:none;background:transparent;cursor:pointer}
+#tab-turnwheel input[type=range].horiz{flex:1;height:28px}
+#tab-turnwheel input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;
+       background:linear-gradient(90deg,#12283f,#1d4260,#12283f);border:1px solid var(--border)}
+#tab-turnwheel input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-11px;
+       border-radius:50%;background:var(--accent);border:3px solid #0a0d14;
+       box-shadow:0 0 10px rgba(0,200,255,.55)}
+#tab-turnwheel input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:#1d4260}
+#tab-turnwheel input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;
+       background:var(--accent);border:3px solid #0a0d14}
+#tab-turnwheel input[type=range].vert{-webkit-appearance:slider-vertical;writing-mode:vertical-lr;
+       direction:rtl;width:26px;flex:1;min-height:120px}
+#tab-turnwheel input[type=range].vert::-webkit-slider-runnable-track{width:6px}
+#tab-turnwheel input[type=range].vert::-webkit-slider-thumb{width:22px;height:22px;margin-top:0;margin-left:-8px}
+#tab-turnwheel .wcol .tail{flex-shrink:0}
+#tab-turnwheel input[type=range].vert::-webkit-slider-thumb{background:var(--wind);
+       box-shadow:0 0 10px rgba(255,110,180,.55)}
+#tab-turnwheel input[type=range].vert::-moz-range-thumb{background:var(--wind)}
+#tab-turnwheel #tw-spdSlider::-webkit-slider-thumb{background:var(--accent)}
+#tab-turnwheel .wheel-area{display:flex;gap:10px;align-items:stretch}
+#tab-turnwheel .wcol{display:flex;flex-direction:column;align-items:center;gap:6px;flex-shrink:0;width:56px}
+#tab-turnwheel .wcol .vbox{width:100%;padding:4px 2px}
+#tab-turnwheel .wcol .vbox .v{font-size:1.05rem}
+#tab-turnwheel .wheel-box{flex:1;min-width:0}
+#tab-turnwheel canvas#tw-wheel{width:100%;height:auto;display:block;touch-action:manipulation}
+#tab-turnwheel .spd-row{display:flex;align-items:center;gap:9px;margin-top:-6px}
+#tab-turnwheel .spd-row .vbox{flex-shrink:0;width:82px;border-color:var(--accent)}
+#tab-turnwheel .spd-row .vbox .v{color:var(--accent)}
+#tab-turnwheel .dgrid{display:grid;gap:6px}
+#tab-turnwheel .g2{grid-template-columns:repeat(2,1fr)}
+#tab-turnwheel .g3{grid-template-columns:repeat(3,1fr)}
+#tab-turnwheel .g5{grid-template-columns:repeat(5,1fr);gap:4px}
+#tab-turnwheel .g5 .dcell{padding:8px 2px}
+#tab-turnwheel .g5 .sp{color:#ffffff;font-size:.55rem;letter-spacing:.4px;line-height:1.15;
+          white-space:normal;min-height:2.3em;display:flex;align-items:center;justify-content:center}
+#tab-turnwheel .g5 .nm{font-size:1.15rem;margin-top:4px}
+#tab-turnwheel .dcell{background:var(--panel2);border-radius:8px;padding:9px 4px;text-align:center;
+         border-top:2.5px solid var(--border)}
+#tab-turnwheel .dcell.main{border-top-color:var(--accent);background:rgba(0,200,255,.07)}
+#tab-turnwheel .dcell .sp{font-family:var(--head);font-size:.6rem;letter-spacing:1px;color:var(--dim);
+             display:block;text-transform:uppercase}
+#tab-turnwheel .dcell .nm{font-family:var(--mono);font-size:1.05rem;display:block;margin-top:3px;
+             font-weight:600;color:var(--accent)}
+#tab-turnwheel .dcell .sec{font-family:var(--mono);font-size:1.05rem;color:#fff;display:block;font-weight:600}
+#tab-turnwheel .dcell .k2{font-family:var(--head);font-size:.55rem;letter-spacing:.8px;color:var(--dim);
+             display:block;margin-top:1px}
+#tab-turnwheel .detail{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:11px}
+#tab-turnwheel .detail-hd{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:9px}
+#tab-turnwheel .detail-turn{font-family:var(--head);font-weight:700;font-size:1.15rem;color:var(--accent);letter-spacing:1px}
+#tab-turnwheel .detail-crs{font-family:var(--mono);font-size:.9rem;color:#fff}
+#tab-turnwheel table{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:.95rem}
+#tab-turnwheel th{font-family:var(--head);font-size:.7rem;letter-spacing:1px;color:var(--dim);
+     text-transform:uppercase;padding:6px 3px;border-bottom:1px solid var(--border);font-weight:600}
+#tab-turnwheel td{padding:7px 3px;text-align:center;border-bottom:1px solid rgba(255,255,255,.04)}
+#tab-turnwheel .tturn{color:var(--accent);font-weight:600;text-align:left;padding-left:5px;font-size:.95rem}
+#tab-turnwheel .tbrg, #tab-turnwheel .tsec{color:#fff;font-size:.95rem}
+#tab-turnwheel .tnm{color:var(--accent);font-size:.95rem}
+#tab-turnwheel tr.hl{background:rgba(0,200,255,.09)}
+#tab-turnwheel .scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+#tab-turnwheel .tabs{display:flex;gap:6px;margin-bottom:9px}
+#tab-turnwheel .tb{flex:1;padding:7px 4px;text-align:center;background:var(--bg);border:1px solid var(--border);
+      border-radius:7px;color:var(--dim);font-family:var(--head);font-weight:700;font-size:.72rem;
+      letter-spacing:1px;cursor:pointer}
+#tab-turnwheel .tb.on{background:rgba(0,200,255,.12);border-color:var(--accent);color:var(--accent)}
+#tab-turnwheel .note{font-size:.72rem;color:var(--dim);line-height:1.5;margin-top:8px;
+        border-left:3px solid var(--accent);padding:6px 10px;background:rgba(0,200,255,.05);border-radius:0 6px 6px 0}
+#tab-turnwheel .note strong{color:var(--text)}@media(min-width:600px){
+#tab-turnwheel .wrap{padding:12px 16px;max-width:880px;margin:0 auto}
+#tab-turnwheel .wcol{width:72px}
+#tab-turnwheel table, #tab-turnwheel .tturn, #tab-turnwheel .tbrg, #tab-turnwheel .tsec, #tab-turnwheel .tnm{font-size:1.05rem}
+#tab-turnwheel .dcell .nm, #tab-turnwheel .dcell .sec{font-size:1.2rem}
+#tab-turnwheel .vbox .v{font-size:1.5rem}}
 </style>
 </head>
 <body>
@@ -159,6 +249,7 @@
   <div class="tab" onclick="switchTab('safety')"><span class="tab-icon">🛡</span>MÁRGENES</div>
   <div class="tab" onclick="switchTab('inflight')"><span class="tab-icon">🛩</span>EN VUELO</div>
   <div class="tab" onclick="switchTab('mixture')"><span class="tab-icon">🔥</span>MEZCLA</div>
+  <div class="tab" onclick="switchTab('turnwheel')"><span class="tab-icon">🧭</span>GIROS</div>
   <div class="tab" onclick="switchTab('aircraft')"><span class="tab-icon">⚙️</span>AVIÓN</div>
 </div>
 
@@ -258,12 +349,15 @@
     </div>
     <!-- Range bar -->
     <div style="background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:8px 10px 4px;margin-bottom:8px">
-      <canvas id="range_canvas" width="700" height="170" style="width:100%;height:auto;display:block"></canvas>
+      <canvas id="range_canvas" width="700" height="205" style="width:100%;height:auto;display:block"></canvas>
     </div>
-    <div id="range_msg" style="font-size:.79rem;padding:8px 10px;border-radius:8px;line-height:1.5;border:1px solid var(--border);background:var(--panel2);margin-bottom:8px">—</div>
+    <div id="range_light" class="fuel-light fl-orange" style="margin-bottom:8px">
+      <div class="fl-dot"></div>
+      <div class="fl-text" id="range_msg">—</div>
+    </div>
     <!-- Reserve bars (two rows) -->
     <div style="background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:8px 10px 4px;overflow:hidden">
-      <canvas id="reserve_canvas" width="700" height="110" style="width:100%;height:auto;display:block"></canvas>
+      <canvas id="reserve_canvas" width="700" height="235" style="width:100%;height:auto;display:block"></canvas>
     </div>
     <div style="font-size:.71rem;color:var(--dim);margin-top:6px;line-height:1.5" id="reserve_stats_lbl">—</div>
   </div>
@@ -325,8 +419,9 @@
 
   <div class="card">
     <div class="card-title">🌡 Atmósfera en Vuelo</div>
-    <div class="out-row"><span class="out-label">True Altitude (corregida T)</span><span><span class="out-value" id="flt_true_alt">—</span><span class="out-unit">ft</span></span></div>
-    <div class="out-row"><span class="out-label">PA (Pressure Altitude)</span><span><span class="out-value" id="flt_pa">—</span><span class="out-unit">ft</span></span></div>
+    <div class="out-row"><span class="out-label">True Altitude (lectura corregida por T)</span><span><span class="out-value" id="flt_true_alt">—</span><span class="out-unit">ft</span></span></div>
+    <div class="out-row"><span class="out-label">Pressure Altitude (corregida por QNH)</span><span><span class="out-value" id="flt_pa">—</span><span class="out-unit">ft</span></span></div>
+    <div class="out-row"><span class="out-label">Density Altitude (PA corregida por T)</span><span><span class="out-value" id="flt_da">—</span><span class="out-unit">ft</span></span></div>
     <div class="out-row"><span class="out-label">T_ISA a esta PA</span><span><span class="out-value" id="flt_tisa">—</span><span class="out-unit">°C</span></span></div>
     <div class="out-row"><span class="out-label">ΔT vs ISA</span><span><span class="out-value" id="flt_dt">—</span><span class="out-unit">°C</span></span></div>
     <div class="out-row"><span class="out-label">Estado combustible</span><span class="badge" id="flt_fuel_badge">—</span></div>
@@ -350,6 +445,79 @@
     <div class="warn-box caution"><span class="warn-icon">⚠️</span><span>En <strong>despegue, subida inicial y aproximación</strong>: mezcla en posición rica completa.</span></div>
     <div class="warn-box info"><span class="warn-icon">ℹ️</span><span>EGT varía por instalación y sonda. El POH del avión es siempre la referencia definitiva.</span></div>
   </div>
+</div>
+
+<!-- TURNWHEEL -->
+<div class="section" id="tab-turnwheel">
+
+
+  <!-- ROSETA -->
+  <div class="card">
+    <div class="top-row">
+      <div class="vbox hdg">
+        <span class="k">Rumbo actual</span>
+        <input type="number" id="tw-hdgNum" value="0" min="0" max="359" oninput="tw_setHdg(this.value)">
+      </div>
+      <div class="vbox wind">
+        <span class="k">Dirección viento</span>
+        <span class="v" id="tw-windDirBox">—</span>
+      </div>
+    </div>
+
+    <div class="slider-row">
+      <span class="slider-end">000</span>
+      <input type="range" class="horiz" id="tw-hdgSlider" min="0" max="359" step="1" value="0" oninput="tw_setHdg(this.value)">
+      <span class="slider-end">359</span>
+    </div>
+
+    <div class="wheel-area">
+      <div class="wcol">
+        <div class="vbox wind">
+          <span class="k">Viento</span>
+          <span class="v" id="tw-wsBox">0</span>
+        </div>
+        <input type="range" class="vert" id="tw-wsSlider" min="0" max="60" step="1" value="0" oninput="tw_setWS(this.value)">
+        <div class="tail" style="height:15%"></div>
+      </div>
+      <div class="wheel-box">
+        <canvas id="tw-wheel" width="760" height="740"></canvas>
+      </div>
+    </div>
+
+    <div class="spd-row">
+      <input type="range" class="horiz" id="tw-spdSlider" min="60" max="180" step="1" value="120" oninput="tw_setSpd(this.value)">
+      <div class="vbox"><span class="k">TAS</span><span class="v" id="tw-spdBox">120</span></div>
+    </div>
+  </div>
+
+  <!-- GIRO SELECCIONADO -->
+  <div class="card">
+    <div class="card-title">📐 Giro seleccionado</div>
+    <div class="detail">
+      <div class="detail-hd">
+        <span class="detail-turn" id="tw-d-turn">—</span>
+        <span class="detail-crs" id="tw-d-crs"></span>
+      </div>
+      <div class="dgrid g5" id="tw-d-fixed"></div>
+    </div>
+    <div class="note">
+      Radio de viraje <strong>r = TAS / 188,5</strong> NM a 3°/s. Sin viento la anticipación en
+      <strong>segundos es igual para todas las velocidades</strong> (el radio escala con la TAS);
+      solo cambian las millas. Con viento, izquierda y derecha dejan de ser simétricos.
+    </div>
+  </div>
+
+  <!-- TABLA -->
+  <div class="card">
+    <div class="card-title">📋 Tabla completa</div>
+    <div class="tabs">
+      <div class="tb" id="tw-tb-L" onclick="tw_setSide('L')">◀ GIRO IZQUIERDA</div>
+      <div class="tb on" id="tw-tb-R" onclick="tw_setSide('R')">GIRO DERECHA ▶</div>
+    </div>
+    <div class="scroll"><table id="tw-tbl"></table></div>
+  </div>
+
+
 </div>
 
 <!-- AVIÓN -->
@@ -499,12 +667,17 @@ function calcDA(elev,qnh,oat){
   return{pa,t_isa,dt,da:pa+118.8*dt};
 }
 
-function trueAlt(ind_ft,qnh,oat_c){
-  // Hypsometric: True Alt = PA * (T_real_K / T_ISA_K)
-  const pa=ind_ft+(qnh-1013.25)*30;
-  const t_isa_k=(15-1.98*(pa/1000))+273.15;
-  const t_k=oat_c+273.15;
-  return Math.round(pa*(t_k/t_isa_k));
+// Altitudes from the altimeter reading.
+//   PA — reading corrected ONLY for the pressure difference vs ISA (1013.25)
+//   TA — reading corrected ONLY for temperature (≈4 ft per 1000 ft per °C of ΔISA)
+//   DA — PA corrected for temperature
+function altitudes(ind_ft, qnh, oat_c){
+  const pa    = ind_ft + (1013.25 - qnh)*30;
+  const t_isa = 15 - 1.98*(pa/1000);
+  const dt    = oat_c - t_isa;
+  const ta    = ind_ft + 4*dt*(ind_ft/1000);
+  const da    = pa + 118.8*dt;
+  return {pa, t_isa, dt, ta, da};
 }
 
 function approxTORoll(da,wgt,wind,surf,ac){const b={TOBAGO:380,FR172:340,BONANZA:450,SR20:370};let r=(b[ac]||380)*(1+da/10000*0.12);if(wind>0)r*=(1-wind*0.01);else r*=(1+Math.abs(wind)*0.015);return Math.round(r*surf);}
@@ -640,9 +813,8 @@ function calcInflight(){
   const ac=currentAC,pwr=currentPwr,d=AC_DATA[ac];
   const reserve_min=getV('reserve_min');
 
-  const ta=trueAlt(alt,qnh,oat);
-  const pa=alt+(qnh-1013.25)*30;
-  const t_isa=15-1.98*(pa/1000),dt=oat-t_isa;
+  const A = altitudes(alt, qnh, oat);
+  const ta=A.ta, pa=A.pa, t_isa=A.t_isa, dt=A.dt, da=A.da;
 
   const fuel_gl=((f1+f2)/2)*d.fuel;
   const res=(reserve_min/60)*d.res_gph;
@@ -657,6 +829,7 @@ function calcInflight(){
   setText('flt_pa',fmt(Math.round(pa)));
   setText('flt_tisa',t_isa.toFixed(1));
   setText('flt_dt',(dt>=0?'+':'')+dt.toFixed(1));
+  setText('flt_da',fmt(Math.round(da)));
   setText('flt_fuel_gl',fuel_gl.toFixed(1));
   setText('flt_gs',gs);
   setText('flt_range_left',range_left);
@@ -749,10 +922,16 @@ function computeMargin(route_nm, range_max, tas_cruise, gph_cruise, res_dep, res
   // Reserve stats at dest (using available reserve)
   // Green/Orange: full reserve at cruise + min-power extension
   // Red: degraded reserve
+  // Nominal reserve endurance/range at each regime
   const res_cruise_min = avail_res / gph_cruise * 60;
   const res_cruise_nm  = res_cruise_min / 60 * tas_cruise;
   const res_minpwr_min = avail_res / res_gph * 60;
   const res_minpwr_nm  = res_minpwr_min / 60 * res_tas;
+  // Same figures with a further 15% performance degradation
+  const res_cruise_min_d = res_cruise_min * 0.85;
+  const res_cruise_nm_d  = res_cruise_nm  * 0.85;
+  const res_minpwr_min_d = res_minpwr_min * 0.85;
+  const res_minpwr_nm_d  = res_minpwr_nm  * 0.85;
 
   // Full (departure) reserve stats — for label display
   const full_res_min = res_dep / res_gph * 60;
@@ -768,6 +947,7 @@ function computeMargin(route_nm, range_max, tas_cruise, gph_cruise, res_dep, res
   return {state, margin_pct, th_green, th_red, range_max, route_nm,
           avail_res, J, res_dep,
           res_cruise_min, res_cruise_nm, res_minpwr_min, res_minpwr_nm,
+          res_cruise_min_d, res_cruise_nm_d, res_minpwr_min_d, res_minpwr_nm_d,
           full_res_min, full_res_nm,
           gph_cruise, tas_cruise, res_gph, res_tas};
 }
@@ -777,55 +957,19 @@ function setFuelLight(lid, tid, fuel_onboard, total_needed, res, seg,
                       res_gph, res_tas, fid){
   const el=document.getElementById(lid), tx=document.getElementById(tid);
   if(!el||!tx) return;
-  el.className=el.className.replace(/fl-(green|orange|red)/g,'').trim();
+  el.className = el.className.replace(/fl-(green|orange|red)/g,'').trim();
 
-  // Derive cruise TAS from range_max and avail_crz+fuel_route (approximate for traffic light)
-  // range_max = (tas_cruise/gph_cruise)*avail_crz → tas/gph = range_max/avail_crz
-  // fuel_route = (route_nm/tas_cruise)*gph_cruise
-  // We reconstruct tas_cruise from the fuel_route ratio if possible
-  const avail_total = avail_crz + fuel_route; // approximate total cruise fuel
-  const tas_approx  = avail_total>0 && route_nm>0
-    ? (route_nm / fuel_route) * (res_gph)   // rough: won't be exact, but fine for thresholds
-    : 0;
-
-  // Use direct threshold logic (same as computeMargin) without needing tas_cruise
-  const th_green = range_max * 0.85;
-
-  // Conservative excess: dist*1.15 beyond range_max uses reserve fuel
-  // Excess_c = MAX(0, route_nm*1.15 - range_max) flown at cruise speed
-  // Since we don't have tas_cruise here precisely, compute J via fuel_route ratio:
-  // fuel per NM at cruise = fuel_route / route_nm (when route_nm>0)
-  const fpm = route_nm>0 ? fuel_route/route_nm : 0; // GPH/TAS = gl/NM
-  const excess_c = route_nm>0 ? Math.max(0, route_nm*1.15 - range_max) : 0;
-  const fuel_from_res = excess_c * fpm;
-  const J = res - fuel_from_res;
-  const avail_res = Math.min(res, Math.max(0, J));
-  const res_min_full = res / res_gph * 60;
-  const res_nm_full  = res_tas>0 ? res_min_full/60*res_tas : 0;
-  const res_min_avail = avail_res / res_gph * 60;
-  const res_nm_avail  = res_tas>0 ? res_min_avail/60*res_tas : 0;
-
-  let cls, msg;
   if(!route_nm || route_nm<=0){
-    cls='fl-green';
-    msg=`Rango disponible: ${Math.round(range_max)} NM · Reserva: ${res_min_full.toFixed(0)} min · ${res_nm_full.toFixed(0)} NM`;
-  } else if(route_nm<=th_green){
-    cls='fl-green';
-    const nm_to_orange=Math.round(th_green-route_nm);
-    const nm_to_red=Math.round(range_max-route_nm);
-    const pct=Math.round((range_max-route_nm)/range_max*100);
-    msg=`Disponibles ${nm_to_orange} NM adicionales antes de naranja, ${nm_to_red} NM antes de rojo. Margen del ${pct}%`;
-  } else if(route_nm<=range_max){
-    cls='fl-orange';
-    const pct=Math.round((range_max-route_nm)/range_max*100);
-    msg=`Solo ${pct}% de margen sobre consumo previsto después del 15% de margen de seguridad. ${res_min_avail.toFixed(0)} min y ${res_nm_avail.toFixed(0)} NM de reserva en destino`;
-  } else {
-    cls='fl-red';
-    msg=`Solo ${res_min_avail.toFixed(0)} min y ${res_nm_avail.toFixed(0)} NM de reserva en destino (con margen de seguridad del 15%)`;
+    el.classList.add('fl-orange');
+    tx.textContent = 'Introduce la distancia de ruta para ver el margen de seguridad.';
+    return;
   }
-
+  // Safety margin = (range_max − route) / range_max
+  const pct = (range_max - route_nm)/range_max*100;
+  const th_green = range_max*0.85;
+  const cls = route_nm<=th_green ? 'fl-green' : (route_nm<=range_max ? 'fl-orange' : 'fl-red');
   el.classList.add(cls);
-  tx.textContent=msg;
+  tx.textContent = `Margen de seguridad: ${pct.toFixed(0)}%`;
 }
 
 // ─── Canvas chart for Márgenes tab ─────────────────────────────────────────
@@ -842,169 +986,125 @@ function drawRangeChart(m){
   const c2=document.getElementById('reserve_canvas');
   if(!c1||!c2||!m) return;
 
-  // ── TOP CHART: Margin bar ─────────────────────────────────────────────────
-  const ctx1=c1.getContext('2d'), W=c1.width, H=c1.height;
-  ctx1.clearRect(0,0,W,H);
-  ctx1.fillStyle='#0a0d14'; ctx1.fillRect(0,0,W,H);
+  // ── TOP: margin bar ──────────────────────────────────────────
+  const ctx=c1.getContext('2d'), W=c1.width, H=c1.height;
+  ctx.clearRect(0,0,W,H); ctx.fillStyle='#0a0d14'; ctx.fillRect(0,0,W,H);
+  ctx.textBaseline='middle';
 
-  const ml=10, mr=10, mt=42, mb=38;
+  const ml=12, mr=12, mt=44, mb=52;
   const cW=W-ml-mr, cH=H-mt-mb;
 
-  // Compute extra markers for red zone:
-  // nm_J0: planned distance where J=0 (0 reserva con 15%)
-  //   J = res - (dist*1.15 - range_max)/tas_cruise * gph_cruise = 0
-  //   dist*1.15 - range_max = res * tas_cruise / gph_cruise
-  //   dist = (range_max + res*tas_cruise/gph_cruise) / 1.15
-  const res_range_cruise = m.res_dep * m.tas_cruise / m.gph_cruise; // NM covered by full reserve at cruise
-  const nm_J0 = (m.range_max + res_range_cruise) / 1.15;
+  // NM where reserve hits zero, with and without the 15% factor
+  const resRangeCrz = m.res_dep * m.tas_cruise / m.gph_cruise;
+  const nmJ0 = (m.range_max + resRangeCrz)/1.15;
+  const nmD0 =  m.range_max + resRangeCrz;
 
-  // nm_D0: planned distance where D=0 (0 reserva crucero, without 15% factor)
-  //   D = res - MAX(0, dist - range_max)/tas_cruise * gph_cruise = 0
-  //   dist - range_max = res*tas_cruise/gph_cruise
-  const nm_D0 = m.range_max + res_range_cruise;
+  const left  = m.route_nm>0 ? Math.min(m.route_nm*0.96, m.range_max*0.75) : m.range_max*0.70;
+  const right = nmD0*1.05;
+  const sX = nm => ml+Math.max(0,Math.min(1,(nm-left)/(right-left)))*cW;
 
-  // Scale: left = MIN(route_nm, range_max*0.75); right = nm_D0 * 1.06
-  const left_nm  = m.route_nm>0 ? Math.min(m.route_nm*0.97, m.range_max*0.75) : m.range_max*0.70;
-  const right_nm = nm_D0 * 1.06;
-  const sX=nm=>ml+Math.max(0,Math.min(1,(nm-left_nm)/(right_nm-left_nm)))*cW;
+  const y0=mt, bh=cH;
+  const xg=sX(m.th_green), xr=sX(m.th_red), xj=sX(nmJ0), xd=sX(nmD0);
 
-  const bar_y=mt, bar_h=cH;
-  const x_green = sX(m.th_green);
-  const x_red   = sX(m.th_red);
-  const x_j0    = sX(nm_J0);
-  const x_d0    = sX(nm_D0);
+  const zone=(x1,x2,fill,stroke)=>{ if(x2<=x1)return;
+    ctx.fillStyle=fill; ctx.fillRect(x1,y0,x2-x1,bh);
+    ctx.strokeStyle=stroke; ctx.lineWidth=1.5; ctx.strokeRect(x1,y0,x2-x1,bh); };
+  zone(ml,xg,'rgba(0,220,110,0.22)','rgba(0,220,110,0.55)');
+  zone(xg,xr,'rgba(255,190,0,0.20)','rgba(255,190,0,0.55)');
+  zone(xr,xj,'rgba(255,60,60,0.20)','rgba(255,60,60,0.55)');
+  zone(xj,xd,'rgba(180,30,30,0.24)','rgba(180,30,30,0.55)');
 
-  // Zone fills (solid, no sine waves)
-  const roundRect=(x,y,w,h,r)=>{
-    if(w<=0) return;
-    ctx1.beginPath();
-    ctx1.moveTo(x+r,y); ctx1.lineTo(x+w-r,y);
-    ctx1.arcTo(x+w,y,x+w,y+r,r); ctx1.lineTo(x+w,y+h-r);
-    ctx1.arcTo(x+w,y+h,x+w-r,y+h,r); ctx1.lineTo(x+r,y+h);
-    ctx1.arcTo(x,y+h,x,y+h-r,r); ctx1.lineTo(x,y+r);
-    ctx1.arcTo(x,y,x+r,y,r); ctx1.closePath();
+  // threshold ticks: % above, NM below
+  ctx.textAlign='center';
+  [[m.range_max*0.75,'25%','rgba(0,220,110,0.95)'],
+   [m.th_green,      '15%','rgba(255,190,0,0.95)'],
+   [m.th_red,        '0%', 'rgba(255,80,80,0.95)']].forEach(([nm,pct,col])=>{
+    const x=sX(nm); if(x<ml+6||x>ml+cW-6) return;
+    ctx.strokeStyle=col; ctx.lineWidth=1.5;
+    ctx.beginPath(); ctx.moveTo(x,y0); ctx.lineTo(x,y0+bh); ctx.stroke();
+    ctx.fillStyle=col; ctx.font='bold 26px Barlow Condensed';
+    ctx.fillText(pct,x,y0-16);
+    ctx.font='bold 23px Barlow Condensed';
+    ctx.fillText(Math.round(nm)+' NM',x,y0+bh+18);
+  });
+  // red-zone extra markers
+  [[nmJ0,'0 reserva c/15%','rgba(225,90,90,0.95)'],
+   [nmD0,'0 reserva crucero','rgba(175,45,45,0.95)']].forEach(([nm,lbl,col])=>{
+    const x=sX(nm); if(x<ml+6||x>ml+cW+8) return;
+    ctx.strokeStyle=col; ctx.lineWidth=1.2; ctx.setLineDash([3,3]);
+    ctx.beginPath(); ctx.moveTo(x,y0); ctx.lineTo(x,y0+bh); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle=col; ctx.font='bold 19px Barlow Condensed';
+    ctx.fillText(lbl,x,y0-16);
+    ctx.font='bold 21px Barlow Condensed';
+    ctx.fillText(Math.round(nm)+' NM',x,y0+bh+18);
+  });
+
+  // ── route badge INSIDE the rectangle ─────────────────────────
+  if(m.route_nm>0){
+    const x=sX(m.route_nm);
+    const col=m.state==='green'?'#00e87a':m.state==='orange'?'#ffd600':'#ff4444';
+    ctx.strokeStyle=col; ctx.lineWidth=3;
+    ctx.beginPath(); ctx.moveTo(x,y0); ctx.lineTo(x,y0+bh); ctx.stroke();
+    const txt=`${Math.round(m.route_nm)} NM  ·  ${m.margin_pct.toFixed(0)}%`;
+    ctx.font='bold 30px Barlow Condensed';
+    const tw=ctx.measureText(txt).width, pad=12;
+    let bx=x-tw/2-pad;
+    bx=Math.max(ml+3,Math.min(bx,ml+cW-tw-2*pad-3));   // keep inside the bar
+    const by=y0+bh/2-20;
+    ctx.fillStyle='rgba(10,13,20,0.92)';
+    ctx.fillRect(bx,by,tw+2*pad,40);
+    ctx.strokeStyle=col; ctx.lineWidth=2; ctx.strokeRect(bx,by,tw+2*pad,40);
+    ctx.fillStyle=col; ctx.textAlign='left';
+    ctx.fillText(txt,bx+pad,by+21);
+    ctx.textAlign='center';
+  }
+
+  // ── BOTTOM: reserve bars ─────────────────────────────────────
+  const c=c2.getContext('2d'), W2=c2.width, H2=c2.height;
+  c.clearRect(0,0,W2,H2); c.fillStyle='#0a0d14'; c.fillRect(0,0,W2,H2);
+  c.textBaseline='middle';
+
+  const m2=14, barW=W2-2*m2;
+  const scale=Math.max(m.res_minpwr_nm, m.res_cruise_nm)*1.06 || 100;
+  const sN=nm=>m2+Math.max(0,Math.min(1,nm/scale))*barW;
+
+  c.font='bold 27px Barlow Condensed'; c.textAlign='left';
+  c.fillStyle='rgba(120,180,240,.95)';
+  c.fillText('RESERVA EN DESTINO CON PERFORMANCE −15%', m2, 20);
+
+  const bar=(y, name, nm, min, nmD, minD, cLo, cHi)=>{
+    // heading line: regime + nominal figures
+    c.font='bold 24px Barlow Condensed'; c.textAlign='left';
+    c.fillStyle='rgba(150,200,255,.9)'; c.fillText(name, m2, y-16);
+    c.textAlign='right'; c.fillStyle='#eaf4ff';
+    c.fillText(`${nm.toFixed(0)} NM · ${min.toFixed(0)} min`, m2+barW, y-16);
+    // bar: dark = degraded portion, light = the extra up to nominal
+    const x85=sN(nmD), x100=sN(nm);
+    c.fillStyle=cLo; c.fillRect(m2,y,x85-m2,36);
+    c.strokeStyle=cHi; c.lineWidth=1.5; c.strokeRect(m2,y,x85-m2,36);
+    if(x100>x85){
+      c.fillStyle=cHi+'44'; c.fillRect(x85,y,x100-x85,36);
+      c.strokeStyle=cHi+'99'; c.strokeRect(x85,y,x100-x85,36);
+    }
+    // degraded figures inside the dark segment
+    c.font='bold 24px Share Tech Mono'; c.textAlign='center';
+    c.fillStyle='#dbeaff';
+    const t=`−15%  ${nmD.toFixed(0)} NM · ${minD.toFixed(0)} min`;
+    if(x85-m2 > c.measureText(t).width+12) c.fillText(t, m2+(x85-m2)/2, y+19);
   };
 
-  // Green
-  ctx1.fillStyle='rgba(0,220,110,0.22)'; roundRect(ml,bar_y,x_green-ml,bar_h,3); ctx1.fill();
-  ctx1.strokeStyle='rgba(0,220,110,0.55)'; ctx1.lineWidth=1.5; roundRect(ml,bar_y,x_green-ml,bar_h,3); ctx1.stroke();
-  // Orange
-  ctx1.fillStyle='rgba(255,190,0,0.20)'; roundRect(x_green,bar_y,x_red-x_green,bar_h,0); ctx1.fill();
-  ctx1.strokeStyle='rgba(255,190,0,0.55)'; ctx1.lineWidth=1.5; roundRect(x_green,bar_y,x_red-x_green,bar_h,0); ctx1.stroke();
-  // Red (to nm_J0)
-  if(x_j0>x_red){
-    ctx1.fillStyle='rgba(255,60,60,0.20)'; roundRect(x_red,bar_y,x_j0-x_red,bar_h,0); ctx1.fill();
-    ctx1.strokeStyle='rgba(255,60,60,0.55)'; ctx1.lineWidth=1.5; roundRect(x_red,bar_y,x_j0-x_red,bar_h,0); ctx1.stroke();
-  }
-  // Dark red (nm_J0 → nm_D0)
-  if(x_d0>x_j0){
-    ctx1.fillStyle='rgba(180,30,30,0.22)'; roundRect(x_j0,bar_y,x_d0-x_j0,bar_h,0); ctx1.fill();
-    ctx1.strokeStyle='rgba(180,30,30,0.55)'; ctx1.lineWidth=1.5; roundRect(x_j0,bar_y,x_d0-x_j0,bar_h,0); ctx1.stroke();
-  }
+  bar(52,  `CRUCERO ${Math.round(m.tas_cruise)} kt · ${m.gph_cruise.toFixed(1)} GPH`,
+      m.res_cruise_nm, m.res_cruise_min, m.res_cruise_nm_d, m.res_cruise_min_d,
+      'rgba(28,110,190,0.55)', '#3d9bff');
+  bar(140, `MÍN POWER ${Math.round(m.res_tas)} kt · ${m.res_gph.toFixed(1)} GPH`,
+      m.res_minpwr_nm, m.res_minpwr_min, m.res_minpwr_nm_d, m.res_minpwr_min_d,
+      'rgba(18,70,140,0.60)', '#2f7fd8');
 
-  // Zone % labels (top) and NM (bottom)
-  ctx1.font='bold 17px Barlow Condensed';
-  const zoneLabels=[
-    {x:sX(m.range_max*0.75), pct:'25%', nm:Math.round(m.range_max*0.75), col:'rgba(0,220,110,0.9)'},
-    {x:sX(m.th_green),       pct:'15%', nm:Math.round(m.th_green),        col:'rgba(255,190,0,0.9)'},
-    {x:sX(m.th_red),         pct:'0%',  nm:Math.round(m.th_red),          col:'rgba(255,80,80,0.9)'},
-  ];
-  zoneLabels.forEach(({x,pct,nm,col})=>{
-    if(x<ml+5||x>ml+cW-5) return;
-    ctx1.fillStyle=col; ctx1.textAlign='center';
-    ctx1.fillText(pct,x,bar_y-6);
-    ctx1.fillText(nm+' NM',x,bar_y+bar_h+22);
-    // Tick line
-    ctx1.strokeStyle=col; ctx1.lineWidth=1; ctx1.beginPath();
-    ctx1.moveTo(x,bar_y); ctx1.lineTo(x,bar_y+bar_h); ctx1.stroke();
-  });
-
-  // Red-zone extra markers (top label + NM bottom)
-  const extraMarkers=[
-    {x:x_j0, nm:Math.round(nm_J0), top:'0 reserva c/15%', col:'rgba(220,80,80,0.9)'},
-    {x:x_d0, nm:Math.round(nm_D0), top:'0 reserva crucero', col:'rgba(160,30,30,0.9)'},
-  ];
-  extraMarkers.forEach(({x,nm,top,col})=>{
-    if(x<ml+5||x>ml+cW+10) return;
-    ctx1.fillStyle=col; ctx1.textAlign='center';
-    ctx1.font='bold 14px Barlow Condensed';
-    ctx1.fillText(top,x,bar_y-18);
-    ctx1.font='bold 16px Barlow Condensed';
-    ctx1.fillText(nm+' NM',x,bar_y+bar_h+22);
-    ctx1.strokeStyle=col; ctx1.lineWidth=1; ctx1.setLineDash([3,3]);
-    ctx1.beginPath(); ctx1.moveTo(x,bar_y); ctx1.lineTo(x,bar_y+bar_h); ctx1.stroke();
-    ctx1.setLineDash([]);
-  });
-
-  // Route marker (triangle + dashed line)
-  if(m.route_nm>0){
-    const xr=sX(m.route_nm);
-    const mc=m.state==='green'?'#00e87a':m.state==='orange'?'#ffd600':'#ff4444';
-    ctx1.strokeStyle=mc; ctx1.lineWidth=2.5; ctx1.setLineDash([5,3]);
-    ctx1.beginPath(); ctx1.moveTo(xr,bar_y-2); ctx1.lineTo(xr,bar_y+bar_h+2); ctx1.stroke();
-    ctx1.setLineDash([]);
-    // Triangle pointer at top
-    ctx1.fillStyle=mc;
-    ctx1.beginPath(); ctx1.moveTo(xr-7,bar_y-2); ctx1.lineTo(xr+7,bar_y-2); ctx1.lineTo(xr,bar_y+9); ctx1.closePath(); ctx1.fill();
-    // % and NM labels near marker
-    const right_side=xr>ml+cW*0.55;
-    ctx1.fillStyle=mc; ctx1.font='bold 20px Barlow Condensed';
-    ctx1.textAlign=right_side?'right':'left';
-    const margin_pct=m.margin_pct!==null?m.margin_pct.toFixed(1)+'%':'';
-    ctx1.fillText(Math.round(m.route_nm)+' NM',xr+(right_side?-10:10),bar_y+bar_h+22);
-    ctx1.fillText(margin_pct,xr+(right_side?-10:10),bar_y-6);
-  }
-
-  // ── BOTTOM: Two reserve bars (stacked) ───────────────────────────────────
-  const ctx2=c2.getContext('2d'), W2=c2.width, H2=c2.height;
-  ctx2.clearRect(0,0,W2,H2);
-  ctx2.fillStyle='#0a0d14'; ctx2.fillRect(0,0,W2,H2);
-
-  const ml2=10, mr2=10, bh2=34, gap2=10, label_h=18;
-  const total_bars_h = 2*(bh2+label_h)+gap2;
-  const mt2=Math.round((H2-total_bars_h)/2);
-
-  // Scale: max = full_res_nm * 1.08
-  const scale_max = Math.max(m.full_res_nm, m.res_minpwr_nm) * 1.10 || 120;
-  const sX2=nm=>ml2+Math.max(0,Math.min(1,nm/scale_max))*(W2-ml2-mr2);
-
-  // Row 1: Crucero speed (blue tones)
-  const y1=mt2;
-  const x_crz=sX2(m.res_cruise_nm);
-  // Filled bar - blue
-  const g1=ctx2.createLinearGradient(ml2,0,x_crz,0);
-  g1.addColorStop(0,'rgba(30,130,220,0.45)'); g1.addColorStop(1,'rgba(30,180,255,0.35)');
-  ctx2.fillStyle=g1; ctx2.fillRect(ml2,y1,x_crz-ml2,bh2);
-  ctx2.strokeStyle='rgba(60,160,255,0.8)'; ctx2.lineWidth=1.5; ctx2.strokeRect(ml2,y1,x_crz-ml2,bh2);
-  // Label inside bar
-  ctx2.fillStyle='rgba(180,220,255,0.95)'; ctx2.font='bold 18px Barlow Condensed'; ctx2.textAlign='center';
-  const lbl1=`${m.res_cruise_nm.toFixed(0)} NM  ·  ${m.res_cruise_min.toFixed(0)} min`;
-  ctx2.fillText(lbl1,ml2+(x_crz-ml2)/2,y1+bh2/2+6);
-  // Row label
-  ctx2.fillStyle='rgba(100,170,255,0.75)'; ctx2.font='14px Barlow Condensed'; ctx2.textAlign='left';
-  ctx2.fillText('Crucero '+Math.round(m.tas_cruise)+' kt',ml2,y1+bh2+label_h-3);
-
-  // Row 2: Min power (lighter blue)
-  const y2=y1+bh2+label_h+gap2;
-  const x_mp=sX2(m.res_minpwr_nm);
-  const g2=ctx2.createLinearGradient(ml2,0,x_mp,0);
-  g2.addColorStop(0,'rgba(20,80,160,0.50)'); g2.addColorStop(1,'rgba(60,130,210,0.40)');
-  ctx2.fillStyle=g2; ctx2.fillRect(ml2,y2,x_mp-ml2,bh2);
-  ctx2.strokeStyle='rgba(80,140,220,0.8)'; ctx2.lineWidth=1.5; ctx2.strokeRect(ml2,y2,x_mp-ml2,bh2);
-  // Label inside bar
-  ctx2.fillStyle='rgba(150,190,255,0.95)'; ctx2.font='bold 18px Barlow Condensed'; ctx2.textAlign='center';
-  const lbl2=`${m.res_minpwr_nm.toFixed(0)} NM  ·  ${m.res_minpwr_min.toFixed(0)} min`;
-  ctx2.fillText(lbl2,ml2+(x_mp-ml2)/2,y2+bh2/2+6);
-  // Row label
-  ctx2.fillStyle='rgba(80,130,200,0.75)'; ctx2.font='14px Barlow Condensed'; ctx2.textAlign='left';
-  ctx2.fillText('Mín power '+Math.round(m.res_tas)+' kt',ml2,y2+bh2+label_h-3);
-
-  // Reserve stats label below canvases
-  const rstl=document.getElementById('reserve_stats_lbl');
-  if(rstl){
-    const src_lbl=m.source==='inflight'?'En vuelo':'Pre-vuelo';
-    rstl.innerHTML=`<strong>Reserva inicial</strong> [${src_lbl}] · ${m.res_dep.toFixed(1)} gl · ${m.res_gph.toFixed(1)} GPH / ${Math.round(m.res_tas)} kt mín power → <strong>${m.full_res_min.toFixed(0)} min · ${m.full_res_nm.toFixed(0)} NM</strong>`;
-  }
+  // footer note: initial reserve
+  c.font='21px Barlow Condensed'; c.textAlign='left';
+  c.fillStyle='rgba(120,145,180,.85)';
+  c.fillText(`Reserva inicial: ${m.res_dep.toFixed(1)} gl · ${m.full_res_min.toFixed(0)} min · ${m.full_res_nm.toFixed(0)} NM a mín power`,
+             m2, H2-16);
 }
 
 // Update range chart + message from calc() data
@@ -1012,29 +1112,20 @@ function updateMarginDisplay(data){
   if(!data) return;
   const {route_nm, range_max, tas_cruise, gph_cruise, res_dep, res_gph, res_tas, source}=data;
   const m = computeMargin(route_nm, range_max, tas_cruise, gph_cruise, res_dep, res_gph, res_tas);
-  m.source = source || 'preflight';  // add source to m for drawRangeChart label
+  m.source = source || 'preflight';
   drawRangeChart(m);
 
-  // Update message text
-  const msgEl=document.getElementById('range_msg');
-  if(!msgEl) return;
-  const colors={green:'rgba(0,232,122,0.12)',orange:'rgba(255,200,0,0.1)',red:'rgba(255,58,58,0.1)',no_route:'var(--panel2)'};
-  const borders={green:'rgba(0,232,122,0.3)',orange:'rgba(255,200,0,0.35)',red:'rgba(255,58,58,0.35)',no_route:'var(--border)'};
-  msgEl.style.background=colors[m.state]||colors.no_route;
-  msgEl.style.borderColor=borders[m.state]||borders.no_route;
-
+  // Message: safety margin only, with traffic light
+  const el = document.getElementById('range_light');
+  const tx = document.getElementById('range_msg');
+  if(!el||!tx) return;
+  el.className = el.className.replace(/fl-(green|orange|red)/g,'').trim();
   if(m.state==='no_route'){
-    msgEl.textContent=`Rango máximo disponible: ${Math.round(range_max)} NM. Introduce la distancia de ruta para ver el margen.`;
-  } else if(m.state==='green'){
-    const nm_to_orange=Math.round(m.th_green - m.route_nm);
-    const nm_to_red=Math.round(m.range_max - m.route_nm);
-    const pct=Math.round(m.margin_pct);
-    msgEl.textContent=`Disponibles ${nm_to_orange} NM adicionales antes de naranja, ${nm_to_red} NM antes de rojo. Margen del ${pct}%`;
-  } else if(m.state==='orange'){
-    const pct=Math.round(m.margin_pct);
-    msgEl.textContent=`Solo ${pct}% de margen sobre consumo previsto después del 15% de margen de seguridad. ${m.res_minpwr_min.toFixed(0)} min y ${m.res_minpwr_nm.toFixed(0)} NM de reserva en destino`;
+    el.classList.add('fl-orange');
+    tx.textContent = 'Introduce la distancia de ruta para ver el margen de seguridad.';
   } else {
-    msgEl.textContent=`Solo ${m.res_minpwr_min.toFixed(0)} min y ${m.res_minpwr_nm.toFixed(0)} NM de reserva en destino (con margen de seguridad del 15%)`;
+    el.classList.add(m.state==='green'?'fl-green':m.state==='orange'?'fl-orange':'fl-red');
+    tx.textContent = `Margen de seguridad: ${m.margin_pct.toFixed(0)}%`;
   }
   return m;
 }
@@ -1210,16 +1301,334 @@ function switchTab(name){
   document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
   document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
   document.getElementById('tab-'+name).classList.add('active');
-  ['preflight','performance','safety','inflight','mixture','aircraft'].forEach((n,i)=>{
+  ['preflight','performance','safety','inflight','mixture','turnwheel','aircraft'].forEach((n,i)=>{
     if(n===name) document.querySelectorAll('.tab')[i].classList.add('active');
   });
   if(name==='mixture'){updateMixtureProcedure();drawMixtureChart();}
+  if(name==='turnwheel' && window.tw_redraw){ window.tw_redraw(); }
   if(name==='safety'){
     // Redraw when tab becomes visible (canvas rendering requires visible tab)
     const data = marginSource==='inflight' ? lastMarginData_flt : lastMarginData;
     if(data) updateMarginDisplay(data);
   }
 }
+
+(function(){
+
+// ══════════════════════════════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════════════════════════════
+const TURN_RATE = 3.0;   // deg/s — standard rate
+const STEP      = 15;    // deg between rays
+const DEFAULTS  = {acHdg:0, windTrueBrg:null, windSpd:0, selTurn:90, side:'R', tas:120};
+
+let acHdg       = DEFAULTS.acHdg;
+let windTrueBrg = DEFAULTS.windTrueBrg;   // TRUE bearing wind comes FROM (fixed on rotation)
+let windSpd     = DEFAULTS.windSpd;
+let selTurn     = DEFAULTS.selTurn;
+let side        = DEFAULTS.side;
+let tas         = DEFAULTS.tas;
+
+// ══════════════════════════════════════════════════════════════════
+// MATH
+// ══════════════════════════════════════════════════════════════════
+const rad = d => d*Math.PI/180, deg = r => r*180/Math.PI;
+const norm360 = a => ((a%360)+360)%360;
+const pad3 = v => String(Math.round(norm360(v))).padStart(3,'0');
+
+const bankAngle  = v => deg(Math.atan(rad(TURN_RATE)*v*1.68781/32.174));
+const turnRadius = v => v/188.5;                       // NM at 3°/s
+
+function wcaGs(v, wdFrom, ws, tc){
+  const d = rad(wdFrom - tc);
+  let s = ws*Math.sin(d)/v;
+  s = Math.max(-1, Math.min(1, s));
+  const wca = Math.asin(s);
+  return {wca: deg(wca), gs: v*Math.cos(wca) - ws*Math.cos(d)};
+}
+const windActive = () => (windTrueBrg!==null && windSpd>0);
+const wFrom = () => windActive() ? windTrueBrg : 0;
+const wSpd  = () => windActive() ? windSpd : 0;
+
+/** WCA required to hold ground track tc (signed: + = correct right). */
+function wcaFor(tc){ return wcaGs(tas, wFrom(), wSpd(), tc).wca; }
+
+/**
+ * Lead to start a standard-rate turn and roll out on the outbound course.
+ *   P_end = P0 + W·T + (TAS/ω)·(cosH0−cosH1 , sinH1−sinH0)
+ *   d = cross(D,u_out) / cross(u_in,u_out)
+ */
+function computeLead(v, turnDeg, tcIn, wdFrom, ws){
+  const a = Math.abs(turnDeg);
+  if(a < 0.5 || a > 179.5) return null;
+  const tcOut = norm360(tcIn + turnDeg);
+  const {wca:wi, gs:gsI} = wcaGs(v, wdFrom, ws, tcIn);
+  const {wca:wo}         = wcaGs(v, wdFrom, ws, tcOut);
+  if(gsI <= 5) return null;
+
+  const H0 = rad(tcIn + wi), H1 = rad(tcOut + wo);
+  let dH = deg(H1 - H0);
+  if(turnDeg > 0){ while(dH <=  0) dH += 360; while(dH > 360) dH -= 360; }
+  else           { while(dH >=  0) dH -= 360; while(dH <-360) dH += 360; }
+
+  const T = Math.abs(dH)/TURN_RATE;
+  const omega = rad(TURN_RATE)*(turnDeg>0?1:-1);
+  const R = (v/3600)/omega;
+  const H1a = H0 + omega*T;
+
+  const Dx = R*(Math.cos(H0)-Math.cos(H1a)) - (ws/3600)*Math.sin(rad(wdFrom))*T;
+  const Dy = R*(Math.sin(H1a)-Math.sin(H0)) - (ws/3600)*Math.cos(rad(wdFrom))*T;
+
+  const ui=[Math.sin(rad(tcIn)),Math.cos(rad(tcIn))];
+  const uo=[Math.sin(rad(tcOut)),Math.cos(rad(tcOut))];
+  const cross=(p,q)=>p[0]*q[1]-p[1]*q[0];
+  const den=cross(ui,uo);
+  if(Math.abs(den)<1e-9) return null;
+  const d = cross([Dx,Dy],uo)/den;
+  if(!(d>0)||d>40) return null;
+  return {nm:d, sec:d/gsI*3600, T, gs:gsI};
+}
+const lead = t => computeLead(tas, t, acHdg, wFrom(), wSpd());
+const windRel = () => windActive() ? norm360(windTrueBrg - acHdg) : null;
+
+// ══════════════════════════════════════════════════════════════════
+// WHEEL
+// ══════════════════════════════════════════════════════════════════
+const cv = document.getElementById('tw-wheel');
+const cx = cv.getContext('2d');
+const FS   = 30;   // outer ring-label font (canvas px)
+const FS_W = 30;   // inner WCA-label font (30 is the max that fits 24 labels)
+
+function geom(){
+  const W=cv.width, H=cv.height;
+  return {W,H,CX:W/2,CY:H/2, RMAX: Math.min(W,H)/2 - 140};
+}
+
+function drawWheel(){
+  const {W,H,CX,CY,RMAX} = geom();
+  cx.clearRect(0,0,W,H);
+  cx.fillStyle='#0a0d14'; cx.fillRect(0,0,W,H);
+  cx.textAlign='center'; cx.textBaseline='middle';
+
+  // rays
+  for(let a=0;a<360;a+=STEP){
+    const s=rad(a-90), sel=(norm360(selTurn)===a);
+    cx.beginPath(); cx.moveTo(CX,CY);
+    cx.lineTo(CX+Math.cos(s)*RMAX, CY+Math.sin(s)*RMAX);
+    cx.strokeStyle = sel ? 'rgba(0,200,255,.9)' : (a%90===0?'rgba(120,150,190,.42)':'rgba(70,95,135,.28)');
+    cx.lineWidth   = sel ? 3 : (a%90===0?1.5:1);
+    cx.stroke();
+  }
+  // rim
+  cx.beginPath(); cx.arc(CX,CY,RMAX,0,Math.PI*2);
+  cx.strokeStyle='rgba(120,150,190,.55)'; cx.lineWidth=2; cx.stroke();
+
+  // OUTSIDE: bearing (inner ring) · turn (outer ring)
+  // INSIDE : wind correction angle, just within the rim
+  for(let a=0;a<360;a+=STEP){
+    const s=rad(a-90), sel=(norm360(selTurn)===a);
+    const brg = norm360(acHdg+a);
+
+    // bearing
+    let x=CX+Math.cos(s)*(RMAX+40), y=CY+Math.sin(s)*(RMAX+40);
+    cx.font=`bold ${FS}px Share Tech Mono`;
+    cx.fillStyle = sel ? '#00c8ff' : 'rgba(200,220,246,.94)';
+    cx.fillText(pad3(brg), x, y);
+
+    // turn amount
+    if(a!==0 && a!==180){
+      const t = a<=180 ? a : a-360;
+      x=CX+Math.cos(s)*(RMAX+100); y=CY+Math.sin(s)*(RMAX+100);
+      cx.font=`bold ${FS}px Share Tech Mono`;
+      cx.fillStyle = sel ? '#00c8ff' : 'rgba(255,255,255,.88)';
+      cx.fillText(String(Math.abs(t)), x, y);
+    }
+
+    // WCA inside the rim, on a dark plate so it reads over the ray
+    if(windActive()){
+      const w = wcaFor(brg);
+      const txt = (w>=0?'+':'')+w.toFixed(0);
+      x=CX+Math.cos(s)*(RMAX-30); y=CY+Math.sin(s)*(RMAX-30);
+      cx.font=`bold ${FS_W}px Share Tech Mono`;
+      const tw = cx.measureText(txt).width;
+      cx.fillStyle='rgba(10,13,20,.88)';
+      cx.fillRect(x-tw/2-5, y-16, tw+10, 31);
+      cx.fillStyle = sel ? 'rgba(255,160,210,1)' : 'rgba(255,110,180,.85)';
+      cx.fillText(txt, x, y);
+    }
+  }
+
+  // wind marker (drawn at RELATIVE bearing → rotates with the rose)
+  const wr = windRel();
+  if(wr!==null){
+    const s=rad(wr-90);
+    const x=CX+Math.cos(s)*RMAX, y=CY+Math.sin(s)*RMAX;
+    const g=cx.createRadialGradient(x,y,0,x,y,30);
+    g.addColorStop(0,'rgba(255,110,180,.55)'); g.addColorStop(1,'rgba(255,110,180,0)');
+    cx.fillStyle=g; cx.beginPath(); cx.arc(x,y,30,0,Math.PI*2); cx.fill();
+    cx.beginPath(); cx.arc(x,y,10,0,Math.PI*2);
+    cx.fillStyle='#ff6eb4'; cx.fill();
+    cx.strokeStyle='#0a0d14'; cx.lineWidth=2.5; cx.stroke();
+    // shaft stops short of the centre readout
+    const ix=CX+Math.cos(s)*(RMAX*0.52), iy=CY+Math.sin(s)*(RMAX*0.52);
+    cx.beginPath(); cx.moveTo(x,y); cx.lineTo(ix,iy);
+    cx.strokeStyle='rgba(255,110,180,.55)'; cx.lineWidth=3.5;
+    cx.setLineDash([8,6]); cx.stroke(); cx.setLineDash([]);
+    const ah=rad(wr+90);
+    cx.beginPath(); cx.moveTo(ix,iy);
+    cx.lineTo(ix+Math.cos(ah-0.4)*17, iy+Math.sin(ah-0.4)*17);
+    cx.lineTo(ix+Math.cos(ah+0.4)*17, iy+Math.sin(ah+0.4)*17);
+    cx.closePath(); cx.fillStyle='rgba(255,110,180,.85)'; cx.fill();
+  }
+
+  // ── centre readout: NM over SEG ──────────────────────────────
+  const r = lead(selTurn);
+  cx.font='bold 30px Barlow Condensed'; cx.fillStyle='rgba(106,125,159,.9)';
+  cx.fillText('ANTICIPACIÓN', CX, CY-92);
+  cx.font='bold 62px Share Tech Mono'; cx.fillStyle='#00c8ff';
+  cx.fillText(r? r.nm.toFixed(2):'—', CX, CY-42);
+  cx.font='bold 26px Barlow Condensed'; cx.fillStyle='rgba(0,200,255,.65)';
+  cx.fillText('NM', CX, CY-6);
+  cx.font='bold 62px Share Tech Mono'; cx.fillStyle='#ffffff';
+  cx.fillText(r? r.sec.toFixed(0):'—', CX, CY+44);
+  cx.font='bold 26px Barlow Condensed'; cx.fillStyle='rgba(255,255,255,.6)';
+  cx.fillText('SEG', CX, CY+80);
+
+  // heading marker at top
+  cx.beginPath();
+  cx.moveTo(CX-12,CY-RMAX-14); cx.lineTo(CX+12,CY-RMAX-14); cx.lineTo(CX,CY-RMAX+4);
+  cx.closePath(); cx.fillStyle='#00c8ff'; cx.fill();
+}
+
+// ══════════════════════════════════════════════════════════════════
+// INTERACTION
+// ══════════════════════════════════════════════════════════════════
+cv.addEventListener('click', e=>{
+  const {CX,CY,RMAX}=geom();
+  const rect=cv.getBoundingClientRect();
+  const x=(e.clientX-rect.left)/rect.width*cv.width - CX;
+  const y=(e.clientY-rect.top )/rect.height*cv.height - CY;
+  const r=Math.hypot(x,y);
+  const snapped=norm360(Math.round(norm360(deg(Math.atan2(y,x))+90)/STEP)*STEP);
+
+  if(r > RMAX*0.78){                                   // rim & label rings → wind
+    const t=norm360(acHdg+snapped);
+    windTrueBrg = (windTrueBrg===t) ? null : t;
+    if(windTrueBrg!==null && windSpd===0) setWS(15);
+  } else if(r > RMAX*0.42 && snapped!==0 && snapped!==180){
+    selTurn = snapped<=180 ? snapped : snapped-360;
+    setSide(selTurn>0?'R':'L');
+  }
+  render();
+});
+
+function setHdg(v){
+  acHdg=norm360(parseFloat(v)||0);
+  document.getElementById('tw-hdgNum').value=Math.round(acHdg);
+  document.getElementById('tw-hdgSlider').value=Math.round(acHdg);
+  render();
+}
+function setWS(v){
+  windSpd=parseInt(v)||0;
+  document.getElementById('tw-wsSlider').value=windSpd;
+  document.getElementById('tw-wsBox').textContent=windSpd;
+  if(windSpd===0) windTrueBrg=null;
+  else if(windTrueBrg===null) windTrueBrg=norm360(acHdg);   // default: right on the nose
+  render();
+}
+function setSpd(v){
+  tas=parseInt(v)||120;
+  document.getElementById('tw-spdSlider').value=tas;
+  document.getElementById('tw-spdBox').textContent=tas;
+  render();
+}
+function setSide(s){
+  side=s;
+  document.getElementById('tw-tb-R').classList.toggle('on', s==='R');
+  document.getElementById('tw-tb-L').classList.toggle('on', s==='L');
+  render();
+}
+function resetAll(){
+  acHdg=DEFAULTS.acHdg; windTrueBrg=DEFAULTS.windTrueBrg;
+  selTurn=DEFAULTS.selTurn;
+  document.getElementById('tw-hdgNum').value=acHdg;
+  document.getElementById('tw-hdgSlider').value=acHdg;
+  setSpd(DEFAULTS.tas);
+  setWS(DEFAULTS.windSpd);
+  setSide(DEFAULTS.side);
+  render();
+}
+
+// ══════════════════════════════════════════════════════════════════
+// PANELS
+// ══════════════════════════════════════════════════════════════════
+function renderBoxes(){
+  document.getElementById('tw-windDirBox').textContent =
+    windActive() ? pad3(windTrueBrg)+'°' : '—';
+}
+
+function renderDetail(){
+  document.getElementById('tw-d-turn').textContent =
+    `${selTurn>0?'DERECHA':'IZQUIERDA'}  ${Math.abs(selTurn)}°`;
+  document.getElementById('tw-d-crs').textContent =
+    `${pad3(acHdg)}° → ${pad3(acHdg+selTurn)}°  ·  ${tas} kt`;
+
+  const diam = 2*turnRadius(tas);
+
+  // Mean extra NM / seconds required per 5° of additional turn.
+  // Averaged over the forward and backward difference, and over left and right turns.
+  const A = Math.abs(selTurn);
+  let dNM=0, dS=0, n=0;
+  [1,-1].forEach(sg=>{
+    const c=lead(A*sg), p=lead((A+5)*sg), m=(A-5)>=5 ? lead((A-5)*sg) : null;
+    if(c&&p){ dNM+=(p.nm-c.nm); dS+=(p.sec-c.sec); n++; }
+    if(c&&m){ dNM+=(c.nm-m.nm); dS+=(c.sec-m.sec); n++; }
+  });
+  const d5 = n ? {nm:dNM/n, sec:dS/n} : null;
+
+  const box=(title,val)=>`<div class="dcell"><span class="sp">${title}</span><span class="nm">${val}</span></div>`;
+  document.getElementById('tw-d-fixed').innerHTML =
+    box('Banqueo 3°/sec', bankAngle(tas).toFixed(0)+'°') +
+    box('sec/NM',         (3600/tas).toFixed(0)) +
+    box('Diámetro NM',    diam.toFixed(2)) +
+    box('NM +/- 5°',      d5 ? (d5.nm>=0?'+':'')+d5.nm.toFixed(2) : '—') +
+    box('sec +/- 5°',     d5 ? (d5.sec>=0?'+':'')+d5.sec.toFixed(1) : '—');
+
+}
+
+function renderTable(){
+  const sign = side==='R'?1:-1;
+  let h = '<thead><tr><th style="text-align:left">Giro</th><th>Rumbo</th>'+
+          (windActive()?'<th>WCA</th>':'')+
+          '<th>NM</th><th>Seg</th></tr></thead><tbody>';
+  for(let a=STEP;a<=165;a+=STEP){
+    const t=a*sign, res=lead(t), brg=norm360(acHdg+t);
+    const hl = (t===selTurn)?' class="hl"':'';
+    h += `<tr${hl} onclick="tw_pick(${t})">
+      <td class="tturn">${side}${a}°</td>
+      <td class="tbrg">${pad3(brg)}°</td>`;
+    if(windActive()){
+      const w=wcaFor(brg);
+      h += `<td class="tsec" style="color:var(--wind)">${(w>=0?'+':'')+w.toFixed(0)}°</td>`;
+    }
+    h += res
+      ? `<td class="tnm">${res.nm.toFixed(2)}</td><td class="tsec">${res.sec.toFixed(0)}</td>`
+      : '<td class="tsec">—</td><td class="tsec">—</td>';
+    h += '</tr>';
+  }
+  document.getElementById('tw-tbl').innerHTML = h+'</tbody>';
+}
+
+function render(){ drawWheel(); renderBoxes(); renderDetail(); renderTable(); }
+
+setSpd(DEFAULTS.tas);
+setWS(DEFAULTS.windSpd);
+render();
+
+  window.tw_setHdg=setHdg; window.tw_setWS=setWS; window.tw_setSpd=setSpd;
+  window.tw_setSide=setSide; window.tw_resetAll=resetAll; window.tw_redraw=render;
+  window.tw_pick = t => { selTurn=t; setSide(t>0?'R':'L'); };
+})();
 
 // ============================================================
 // INIT

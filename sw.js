@@ -1,6 +1,6 @@
 // MiniEFB Service Worker — offline cache
 // Increment CACHE_NAME when deploying a new version of index.html
-const CACHE_NAME = 'miniefb-v1';
+const CACHE_NAME = 'miniefb-v3';
 
 // Files to cache on install
 const ASSETS = [
